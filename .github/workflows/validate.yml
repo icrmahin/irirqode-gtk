@@ -24,3 +24,15 @@ jobs:
         run: npm run build
       - name: Validate generated output
         run: npm run validate
+      - name: Fetch pinned IRIQODE and Nacre artwork
+        run: |
+          git clone --depth 1 https://github.com/icrmahin/IRIQODE.git "$RUNNER_TEMP/iriqode-vscode"
+          git -C "$RUNNER_TEMP/iriqode-vscode" submodule update --init --depth 1 --recursive
+          cd "$RUNNER_TEMP/iriqode-vscode"
+          node scripts/prepare-icons.js
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/build-icon-theme.py "$RUNNER_TEMP/iriqode-vscode" "$RUNNER_TEMP/IRIQODE-icons"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/index.theme"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/places/folder.svg"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/mimetypes/application-javascript.svg"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/256x256/apps/irirqode.png"
