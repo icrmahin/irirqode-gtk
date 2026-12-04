@@ -39,11 +39,11 @@ def main() -> None:
 
     theme_dir = theme_json_path.parent
 
-    def source_for(definition_id: str) -> Path:
+    def source_for(definition_id: str) -> Path | None:
         definition = definitions.get(definition_id, {})
         relative = definition.get("iconPath")
         if not relative:
-            fail(f"icon definition has no iconPath: {definition_id}")
+            return None
         path = (theme_dir / relative).resolve()
         try:
             path.relative_to(source_root)
@@ -54,12 +54,11 @@ def main() -> None:
         return path
 
     def copy_alias(definition_id: str, destination: Path, seen: set[Path] | None = None) -> bool:
-        try:
-            source = source_for(definition_id)
-        except SystemExit:
-            return False
         if seen is not None and destination in seen:
             return True
+        source = source_for(definition_id)
+        if source is None:
+            return False
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
         if seen is not None:
