@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import os
 import re
 import shutil
 import sys
@@ -61,9 +62,14 @@ def merge_whitesur_base(white_sur_root: Path, output_root: Path) -> None:
             relative = entry.relative_to(link_root)
             destination = output_root / category / relative
             if entry.is_symlink():
+                # These links are designed to be copied into the final theme
+                # root, not followed inside WhiteSur's separate links/ folder.
+                # Resolve the target relative to the destination icon directory.
+                link_target = os.readlink(entry)
+                target = (destination.parent / link_target).resolve()
                 try:
-                    target = entry.resolve(strict=True)
-                except FileNotFoundError:
+                    target.relative_to(output_root)
+                except ValueError:
                     skipped_links.append(str(entry.relative_to(white_sur_root)))
                     continue
                 if not target.is_file():
