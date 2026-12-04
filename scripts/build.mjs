@@ -136,6 +136,16 @@ for (const variant of ["dark", "light"]) {
     }
   }
 
+  // GTK user stylesheet for applications built on libadwaita.
+  const adwTemplate = await readFile(resolve("templates", "libadwaita-compat.css.tpl"), "utf8");
+  const adwStylesheet = adwTemplate.replace(/@@([a-z_]+)@@/g, (match, key) => {
+    if (!tokens.colors[key]) throw new Error("Missing libadwaita color token: " + key);
+    return tokens.colors[key];
+  });
+  if (adwStylesheet.includes("@@")) throw new Error("Unresolved libadwaita CSS token.");
+  const adwDir = resolve(dirRoot, "gtk-4.0");
+  await writeFile(resolve(adwDir, "iriqode-compat.css"), adwStylesheet);
+
   // GNOME Shell uses St CSS, not GTK CSS. Keep this override independent.
   const shellDir = resolve(dirRoot, "gnome-shell");
   await mkdir(shellDir, { recursive: true });
