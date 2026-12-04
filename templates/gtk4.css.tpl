@@ -1,7 +1,7 @@
 /* IRIQODE GTK 4 theme.
  * Tokens are inlined by the build step. Keep text colors opaque.
  */
-* { color: var(--text); }
+* { color: var(--text); font-size: 10pt; }
 
 window, .background {
   background-color: var(--window_bg);
@@ -31,9 +31,9 @@ button {
   background-color: var(--surface_bg);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 6px;
   box-shadow: none;
-  padding: 6px 10px;
+  padding: 4px 8px;
 }
 button:hover {
   background-color: var(--surface_hover);
@@ -65,6 +65,8 @@ entry, spinbutton, dropdown, combobox {
   color: var(--text);
   border: 1px solid var(--border_strong);
   border-radius: 6px;
+  min-height: 24px;
+  padding: 3px 7px;
   caret-color: var(--accent);
   box-shadow: none;
 }
@@ -118,9 +120,9 @@ popover, popover contents, menu {
   background-color: var(--surface_bg);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 7px;
 }
-popover modelbutton, menuitem { color: var(--text); padding: 6px 10px; }
+popover modelbutton, menuitem { color: var(--text); padding: 4px 8px; }
 popover modelbutton:hover, menuitem:hover {
   background-color: var(--surface_hover);
   color: var(--text);
