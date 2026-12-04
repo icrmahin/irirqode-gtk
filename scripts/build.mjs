@@ -152,6 +152,9 @@ for (const variant of ["dark", "light"]) {
   const shellTemplate = await readFile(resolve("templates", "gnome-shell.css.tpl"), "utf8");
   const shellTokens = {
     ...tokens.colors,
+    // Shell active states are neutral monochrome; application controls keep coral.
+    shell_accent: variant === "dark" ? "#E8E8E8" : "#383838",
+    shell_accent_text: variant === "dark" ? "#171717" : "#FFFFFF",
     shell_border: variant === "dark" ? "rgba(255, 255, 255, 0.18)" : "rgba(41, 41, 37, 0.20)",
     shell_border_subtle: variant === "dark" ? "rgba(255, 255, 255, 0.12)" : "rgba(41, 41, 37, 0.14)"
   };
