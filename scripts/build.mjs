@@ -183,7 +183,7 @@ for (const variant of ["dark", "light"]) {
     "X-Plasma-API": "6.0"
   }, null, 2) + "\n");
   await writeFile(resolve(plasmaStyleDir, "plasmarc"),
-    "[Settings]\nFallbackTheme=breeze\n");
+    "[Settings]\nFallbackTheme=default\n");
   await writeFile(resolve(plasmaStyleDir, "colors"), colorScheme);
 
   const globalThemeDir = resolve(kdeRoot, "plasma", "look-and-feel", lookAndFeelId);
