@@ -45,7 +45,9 @@ def main() -> None:
         if not relative:
             fail(f"icon definition has no iconPath: {definition_id}")
         path = (theme_dir / relative).resolve()
-        if not path.is_relative_to(source_root):
+        try:
+            path.relative_to(source_root)
+        except ValueError:
             fail(f"icon path escapes IRIQODE source tree: {relative}")
         if not path.is_file():
             fail(f"missing SVG for {definition_id}: {path}")
