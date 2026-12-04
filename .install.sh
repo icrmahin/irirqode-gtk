@@ -22,11 +22,12 @@ Usage:
 
 Default: dark
 
-Detects the Linux distribution, installs dependencies, builds GTK 3/4 styles,
-prepares IRIQODE's original VS Code folder artwork and app icon, installs the
-IRIQODE icon theme, and configures the current user's desktop settings.
+Detects the Linux distribution, installs dependencies, builds GTK 3/4 and
+GNOME Shell themes, prepares IRIQODE's original VS Code folder artwork and app
+icon, installs the icon theme, and configures the current user's desktop.
 
-It does not edit system theme directories or patch libadwaita applications.
+It installs/enables GNOME's User Themes extension when the GNOME session is
+detected. It does not patch libadwaita applications or edit system theme files.
 HELP
       exit 0
       ;;
@@ -53,6 +54,10 @@ fi
 
 DESKTOP="${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-unknown}}"
 DESKTOP_LOWER="$(printf '%s' "$DESKTOP" | tr '[:upper:]' '[:lower:]')"
+IS_GNOME=0
+case "$DESKTOP_LOWER" in
+  *gnome*|*ubuntu*|*pop*) IS_GNOME=1 ;;
+esac
 
 if [[ "$EUID" -eq 0 ]]; then
   SUDO=()
@@ -86,6 +91,7 @@ install_dependencies() {
         warn "NodeSource does not publish the selected architecture; using the distribution's Node.js package."
       fi
       local packages=(git curl ca-certificates tar python3 nodejs libgtk-3-0 libgtk-4-1 libglib2.0-bin gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2-common)
+      if [[ "$IS_GNOME" -eq 1 ]]; then packages+=(gnome-shell-extension-user-theme); fi
       if [[ "$DESKTOP_LOWER" == *xfce* ]]; then packages+=(xfconf); fi
       run_root apt-get install -y --no-install-recommends "${packages[@]}"
       ;;
@@ -101,6 +107,7 @@ install_dependencies() {
       curl -fsSL https://rpm.nodesource.com/setup_26.x -o "$TMP_ROOT/nodesource-setup.sh"
       run_root bash "$TMP_ROOT/nodesource-setup.sh"
       local packages=(git curl ca-certificates tar python3 nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2)
+      if [[ "$IS_GNOME" -eq 1 ]]; then packages+=(gnome-shell-extension-user-theme); fi
       if [[ "$DESKTOP_LOWER" == *xfce* ]]; then packages+=(xfconf); fi
       if command -v dnf >/dev/null 2>&1; then
         run_root dnf install -y "${packages[@]}"
@@ -113,6 +120,7 @@ install_dependencies() {
     *arch*|*manjaro*|*endeavouros*)
       command -v pacman >/dev/null 2>&1 || die "pacman was not found."
       local packages=(git curl ca-certificates tar python nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg)
+      if [[ "$IS_GNOME" -eq 1 ]]; then packages+=(gnome-shell-extensions); fi
       if [[ "$DESKTOP_LOWER" == *xfce* ]]; then packages+=(xfconf); fi
       run_root pacman -S --needed --noconfirm "${packages[@]}"
       ;;
@@ -120,6 +128,7 @@ install_dependencies() {
       command -v zypper >/dev/null 2>&1 || die "zypper was not found."
       run_root zypper --non-interactive refresh
       local packages=(git curl ca-certificates tar python3 nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg-2-2)
+      if [[ "$IS_GNOME" -eq 1 ]]; then packages+=(gnome-shell-extension-user-theme); fi
       if [[ "$DESKTOP_LOWER" == *xfce* ]]; then packages+=(xfconf); fi
       run_root zypper --non-interactive install --no-recommends "${packages[@]}"
       ;;
@@ -127,7 +136,7 @@ install_dependencies() {
       command -v apk >/dev/null 2>&1 || die "apk was not found."
       local packages=(git curl ca-certificates tar python3 nodejs gtk+3.0 gtk4.0 glib gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg)
       if [[ "$DESKTOP_LOWER" == *xfce* ]]; then packages+=(xfconf); fi
-      run_root apk add --no-cache "\${packages[@]}"
+      run_root apk add --no-cache "${packages[@]}"
       ;;
     *)
       die "Unsupported distribution: $DISTRO_LABEL. Supported families: Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE and Alpine."
@@ -302,6 +311,32 @@ if [[ "$ACTIVATE" -eq 1 ]]; then
   if [[ "$DESKTOP_LOWER" == *gnome* || "$DESKTOP_LOWER" == *ubuntu* || "$DESKTOP_LOWER" == *pop* ]]; then
     set_gsetting org.gnome.desktop.interface gtk-theme "$THEME_NAME"
     set_gsetting org.gnome.desktop.interface icon-theme "$ICON_THEME_NAME"
+
+    local user_theme_id="user-theme@gnome-shell-extensions.gcampax.github.com"
+    local user_theme_dir="/usr/share/gnome-shell/extensions/$user_theme_id"
+    local user_theme_local="$DATA_HOME/gnome-shell/extensions/$user_theme_id"
+    if command -v gnome-extensions >/dev/null 2>&1 &&
+       { [[ -d "$user_theme_dir" ]] || [[ -d "$user_theme_local" ]]; }; then
+      if gnome-extensions enable "$user_theme_id" >/dev/null 2>&1; then
+        if gsettings list-schemas 2>/dev/null | grep -Fxq org.gnome.shell.extensions.user-theme &&
+           gsettings list-keys org.gnome.shell.extensions.user-theme 2>/dev/null | grep -Fxq name; then
+          local current_shell_theme
+          current_shell_theme="$(gsettings get org.gnome.shell.extensions.user-theme name 2>/dev/null || true)"
+          if [[ "$current_shell_theme" == "'$THEME_NAME'" || "$current_shell_theme" == "\"$THEME_NAME\"" ]]; then
+            gsettings set org.gnome.shell.extensions.user-theme name "Adwaita" >/dev/null 2>&1 || true
+          fi
+          gsettings set org.gnome.shell.extensions.user-theme name "$THEME_NAME" >/dev/null 2>&1 ||
+            warn "Could not select the IRIQODE GNOME Shell theme in GSettings."
+        else
+          warn "User Themes extension is present, but its GSettings schema is unavailable."
+        fi
+      else
+        warn "Could not enable GNOME's User Themes extension."
+      fi
+    else
+      warn "GNOME User Themes extension is missing. The GTK and icon themes are installed, but GNOME Shell cannot load a custom shell theme until that extension is installed and enabled."
+    fi
+
     if [[ "$VARIANT" == "dark" ]]; then
       set_gsetting org.gnome.desktop.interface color-scheme "'prefer-dark'"
     else
@@ -342,5 +377,12 @@ printf '\n'
 printf '  GTK theme:  %s\n' "$THEME_NAME"
 printf '  Icon theme: %s\n' "$ICON_THEME_NAME"
 printf '  Location:   %s\n\n' "$DATA_HOME"
-warn "Restart GTK applications or log out and back in to reload themes."
-warn "libadwaita applications and desktop shells are separate styling layers; this installer does not patch them."
+warn "Restart GTK applications to reload their styles."
+if [[ "$IS_GNOME" -eq 1 ]]; then
+  if [[ "${XDG_SESSION_TYPE:-}" == "wayland" ]]; then
+    warn "Log out and back in once to reload the GNOME Shell theme on Wayland."
+  else
+    warn "If the Shell has not refreshed, press Alt+F2, type r, then Enter (X11 only)."
+  fi
+fi
+warn "libadwaita applications retain their own styling; this installer does not patch their resources."
