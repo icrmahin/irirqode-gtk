@@ -81,7 +81,7 @@ install_dependencies() {
       else
         warn "NodeSource does not publish the selected architecture; using the distribution's Node.js package."
       fi
-      local packages=(git curl ca-certificates tar python3 nodejs libgtk-3-0 libgtk-4-1 libglib2.0-bin gsettings-desktop-schemas hicolor-icon-theme librsvg2-common)
+      local packages=(git curl ca-certificates tar python3 nodejs libgtk-3-0 libgtk-4-1 libglib2.0-bin gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2-common)
       if [[ "$DESKTOP_LOWER" == *xfce* ]]; then packages+=(xfconf); fi
       run_root apt-get install -y --no-install-recommends "${packages[@]}"
       ;;
@@ -96,7 +96,7 @@ install_dependencies() {
       log "Configuring the Node.js 26 LTS repository for RPM-based systems."
       curl -fsSL https://rpm.nodesource.com/setup_26.x -o "$TMP_ROOT/nodesource-setup.sh"
       run_root bash "$TMP_ROOT/nodesource-setup.sh"
-      local packages=(git curl ca-certificates tar python3 nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme librsvg2)
+      local packages=(git curl ca-certificates tar python3 nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2)
       if [[ "$DESKTOP_LOWER" == *xfce* ]]; then packages+=(xfconf); fi
       if command -v dnf >/dev/null 2>&1; then
         run_root dnf install -y "${packages[@]}"
@@ -108,14 +108,14 @@ install_dependencies() {
       ;;
     *arch*|*manjaro*|*endeavouros*)
       command -v pacman >/dev/null 2>&1 || die "pacman was not found."
-      local packages=(git curl ca-certificates tar python nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme librsvg)
+      local packages=(git curl ca-certificates tar python nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg)
       if [[ "$DESKTOP_LOWER" == *xfce* ]]; then packages+=(xfconf); fi
       run_root pacman -S --needed --noconfirm "${packages[@]}"
       ;;
     *opensuse*|*suse*)
       command -v zypper >/dev/null 2>&1 || die "zypper was not found."
       run_root zypper --non-interactive refresh
-      local packages=(git curl ca-certificates tar python3 nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme librsvg-2-2)
+      local packages=(git curl ca-certificates tar python3 nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg-2-2)
       if [[ "$DESKTOP_LOWER" == *xfce* ]]; then packages+=(xfconf); fi
       run_root zypper --non-interactive install --no-recommends "${packages[@]}"
       ;;
