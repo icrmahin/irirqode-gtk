@@ -4,7 +4,7 @@
 
 GTK 3 and GTK 4 have separate stylesheets. GTK 3 imports its generated semantic colors before widget rules. GTK 4 colors are inlined at build time for compatibility with older GTK 4 versions.
 
-The installer puts the IRIQODE theme in both ~/.local/share/themes and ~/.themes, then updates GTK settings without deleting unrelated preferences.
+The installer puts the IRIQODE theme in both ~/.local/share/themes and ~/.themes, then updates GTK settings without deleting unrelated preferences. The application styles use a compact 10pt base and 4px/8px control padding.
 
 ## libadwaita
 
@@ -14,7 +14,15 @@ This is a GTK user-CSS override, not an official libadwaita theme API. Applicati
 
 ## GNOME Shell
 
+WhiteSur GTK is the reference for component coverage and version-aware Shell selectors. IRIQODE does not import WhiteSur's palette or replace GNOME's native layout.
+
 Each variant includes a dedicated gnome-shell/gnome-shell.css. The installer places it in ~/.themes/IRIQODE-Dark or ~/.themes/IRIQODE-Light, installs/enables the User Themes extension where available, and selects the corresponding Shell theme. On Wayland, log out and back in to reload the Shell stylesheet.
+
+The Shell uses compact 10pt typography, 6px Quick Settings spacing, and a 38px minimum quick-toggle height. Both GNOME 44's .quick-menu-toggle/.quick-toggle-arrow and GNOME 48+'s .quick-toggle-has-menu/.quick-toggle-menu-button split-control classes are styled. The installer does not override GNOME's system accent setting, so active controls use IRIQODE coral rather than an unrelated desktop accent.
+
+## Icon coverage
+
+IRIQODE's icon theme is deliberately an overlay, not a complete replacement for Adwaita. Its index declares `Inherits=Adwaita,hicolor`, and the installer installs `adwaita-icon-theme`. IRIQODE overrides folders and supported file/MIME names; GNOME Shell's system, status, action, settings and device icons fall back to Adwaita when no IRIQODE icon exists.
 
 ## KDE Plasma
 
