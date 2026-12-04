@@ -26,6 +26,14 @@ for (const variant of ["dark","light"]) {
     assert.ok(shell.includes(selector), "GNOME Shell theme missing selector "+selector);
   }
   assert.ok(!/var\(--/.test(shell), "GNOME Shell output contains unresolved CSS variables");
+  let braceDepth = 0;
+  for (const char of shell) {
+    if (char === "{") braceDepth++;
+    if (char === "}") braceDepth--;
+    assert.ok(braceDepth >= 0, "GNOME Shell CSS has an unmatched closing brace");
+  }
+  assert.equal(braceDepth, 0, "GNOME Shell CSS has unclosed rules");
+  assert.ok(!/#[0-9a-f]{8}\\b/i.test(shell), "GNOME Shell CSS should use rgba() for alpha colors");
   const metadata=await readFile(resolve(root,"index.theme"),"utf8");
   assert.ok(metadata.includes("GtkTheme=IRIQODE-"+variant), "GTK theme metadata missing");
   assert.ok(metadata.includes("ShellTheme=IRIQODE-"+variant), "Shell theme metadata missing");
