@@ -200,11 +200,27 @@ install_file(){
   install -m 0644 "$source" "$destination"
 }
 
+install_legacy_icon_link(){
+  name="$1"
+  target="$HOME/.icons/$name"
+  mkdir -p "$HOME/.icons"
+  if [[ -L "$target" ]]; then
+    rm -f "$target"
+  elif [[ -e "$target" ]]; then
+    mv "$target" "$target.backup.$(date +%Y%m%d-%H%M%S)"
+  fi
+  ln -s "$DATA_HOME/icons/$name" "$target"
+}
+
 log "Installing IRIQODE GTK and GNOME Shell theme."
 install_tree "$GTK_SOURCE" "$DATA_HOME/themes/$THEME_NAME"
 install_tree "$GTK_SOURCE" "$HOME/.themes/$THEME_NAME"
 install_tree "$ICON_STAGE" "$ICON_DEST"
 install_tree "$CURSOR_STAGE" "$CURSOR_DEST"
+# Legacy X11/GTK consumers still search ~/.icons; keep those paths pointed
+# at the canonical XDG installs instead of maintaining duplicate copies.
+install_legacy_icon_link "$ICON_THEME_NAME"
+install_legacy_icon_link "$CURSOR_THEME_NAME"
 
 if [[ "$ACTIVATE" -eq 1 ]]; then
   python3 - "$CONFIG_HOME" "$THEME_NAME" "$ICON_THEME_NAME" "$CURSOR_THEME_NAME" "$PREFER_DARK" <<'PY'
