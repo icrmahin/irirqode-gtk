@@ -1,57 +1,66 @@
 # IRIQODE GTK
 
-A cross-desktop GTK theme built from the IRIQODE 0.3.0 visual system.
+A cross-desktop GTK theme built from the IRIQODE 0.3.0 visual system, with the original IRIQODE folder artwork and app icon adapted into a Linux icon theme.
 
-> **Status:** GTK 3 / GTK 4 foundation implemented. Desktop-shell, libadwaita, icon, and cursor layers are not implemented yet.
+## One-command install
+
+Run from a terminal:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/icrmahin/irirqode-gtk/main/.install.sh | bash
+```
+
+The installer detects Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE, and Alpine families; installs required system packages; clones the IRIQODE VS Code source and its pinned Nacre icon submodule; generates the GTK stylesheets and icon theme; then configures the current user's desktop settings.
+
+Choose the light theme:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/icrmahin/irirqode-gtk/main/.install.sh | bash -s -- light
+```
+
+Or run from a local checkout:
+
+```sh
+bash .install.sh dark
+bash .install.sh light
+```
+
+The script uses administrator privileges only for package installation. Theme files are installed under `$XDG_DATA_HOME/themes` and `$XDG_DATA_HOME/icons`; it does not overwrite system theme files.
+
+## What is installed
+
+- **GTK 3 and GTK 4:** matching dark or light stylesheets.
+- **IRIQODE icon theme:** original IRIQODE app icon, purpose-colored folders, open-folder artwork, and selected MIME icons sourced from the IRIQODE VS Code repository.
+- **Distro dependencies:** Git, Node.js, Python 3, GTK runtimes, GLib/GSettings schemas, SVG support, and the hicolor/Adwaita base icon themes.
+- **Desktop activation:** GNOME, Cinnamon, MATE, XFCE, KDE Plasma, or GTK settings files when no desktop-specific backend is available.
 
 ## Design constraints
 
-- Preserve the IRIQODE syntax palette exactly. GTK controls use a separate UI semantic palette.
+- Preserve the IRIQODE syntax palette exactly; GTK widgets use a separate semantic UI palette.
 - Dark surfaces stay neutral-black: canvas `#121111`, header `#131211`, panels `#141414`, raised surfaces `#181818`.
-- Light surfaces use soft neutral grays, not a pure-white application canvas.
-- Use restrained coral emphasis, visible focus states, and consistent geometry.
-- GTK 3, GTK 4, libadwaita, and desktop-shell styling remain distinct compatibility layers.
+- Light surfaces use soft neutral grays rather than a pure-white canvas.
+- GTK 3 and GTK 4 are implemented separately. GTK 4 colors are inlined at build time to support older GTK 4 releases as well.
+- libadwaita and desktop-shell theming remain separate compatibility layers.
 
-## Build
+## Development
 
-Requires Node.js 20 or newer. No runtime dependencies.
-
-```sh
-npm run build
-npm run validate
-```
-
-The build creates four installable theme variants under `dist/`:
-
-- `dist/IRIQODE-dark/gtk-3.0`
-- `dist/IRIQODE-dark/gtk-4.0`
-- `dist/IRIQODE-light/gtk-3.0`
-- `dist/IRIQODE-light/gtk-4.0`
-
-Generated color definitions come from `tokens/dark.json` and `tokens/light.json`. Edit the tokens and templates, not generated output.
-
-## Install for the current user
+Requires Node.js 16 or newer:
 
 ```sh
-npm run build
-bash scripts/install.sh dark
-# or
-bash scripts/install.sh light
+node scripts/build.mjs
+node scripts/validate.mjs
 ```
 
-The installer copies files into `${XDG_DATA_HOME:-~/.local/share}/themes`. Select the matching theme in your desktop's appearance settings. It does not modify system files.
+Generated builds are written to `dist/`. Edit `tokens/` and `templates/`, not generated output.
 
-## Compatibility boundaries
+## Icon artwork and license
 
-GTK application styling does not automatically theme GNOME Shell, XFWM4, Marco, Cinnamon Shell, or KDE Plasma. libadwaita applications follow their own supported styling model; third-party CSS overrides are not guaranteed. See [compatibility notes](docs/COMPATIBILITY.md).
+The installer clones the IRIQODE VS Code repository with its pinned Nacre submodule and runs IRIQODE's existing icon preparation script. This preserves the same source SVGs, multicolor folder inset artwork, semantic folder colors, and IRIQODE app icon. The Nacre MIT license is included with the installed icon theme.
 
-## Project layout
+## Compatibility limits
 
-- `tokens/`: canonical dark, light, and protected spectral palette.
-- `templates/`: GTK-version-specific CSS.
-- `scripts/`: build, validation, and per-user installation.
-- `docs/`: color and compatibility specifications.
+GTK app theming does not automatically theme GNOME Shell, XFWM4, Marco, Cinnamon Shell, or KDE Plasma's Qt applications. libadwaita applications use their own styling model and are not force-patched. See [compatibility notes](docs/COMPATIBILITY.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+See [LICENSE](LICENSE) for this repository's code and the [Nacre MIT license](https://github.com/icrmahin/Nacre/blob/main/LICENSE.txt) for Nacre icon artwork.
