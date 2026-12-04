@@ -1,6 +1,7 @@
 import { readFile, access } from "node:fs/promises";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
+
 const required = ["window_bg","view_bg","header_bg","panel_bg","surface_bg","text","text_muted","border","accent","focus","danger","warning","success","info"];
 for (const variant of ["dark","light"]) {
   const tokens = JSON.parse(await readFile(resolve("tokens",variant+".json"),"utf8"));
@@ -10,10 +11,12 @@ for (const variant of ["dark","light"]) {
     await access(resolve(dir,"gtk.css"));
     const css=await readFile(resolve(dir,"gtk.css"),"utf8");
     const colors=await readFile(resolve(dir,"colors.css"),"utf8");
-    assert.ok(css.includes("colors.css"));
-    for (const key of required) assert.ok(colors.includes("@define-color "+key+" "));
+    for (const key of required) {
+      if (gtk === "3") assert.ok(colors.includes("@define-color "+key+" "), "GTK 3 missing "+key);
+      else assert.ok(colors.includes("--"+key+":") && css.includes("var(--"+key+")"), "GTK 4 missing custom property "+key);
+    }
   }
 }
 const spectral=JSON.parse(await readFile(resolve("tokens","spectral.json"),"utf8")).colors;
-for (const [key,value] of Object.entries({keyword:"#A58BFF",function:"#72C9FF",string:"#E6A5C7",number:"#F2B879",type:"#64D9DC"})) assert.equal(spectral[key],value);
-console.log("Validation passed.");
+for (const [key,value] of Object.entries({keyword:"#A58BFF",function:"#72C9FF",string:"#E6A5C7",number:"#F2B879",type:"#64D9DC",coral:"#FF806B",comment:"#737C8D"})) assert.equal(spectral[key],value);
+console.log("Validation passed: tokens, GTK 3/4 outputs, and protected IRIQODE syntax colors.");
