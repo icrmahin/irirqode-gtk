@@ -91,14 +91,14 @@ stage {
   background-color: var(--surface_hover);
 }
 .quick-toggle:checked {
-  color: var(--accent_text);
-  background-color: var(--accent);
-  border-color: var(--accent);
+  color: var(--shell_accent_text);
+  background-color: var(--shell_accent);
+  border-color: var(--shell_accent);
 }
 .quick-toggle:checked .quick-toggle-icon,
 .quick-toggle:checked .quick-toggle-title,
 .quick-toggle:checked .quick-toggle-subtitle {
-  color: var(--accent_text);
+  color: var(--shell_accent_text);
 }
 
 /* GNOME 44 and 48+ use different names for the split-toggle arrow control. */
@@ -118,8 +118,8 @@ stage {
 .quick-menu-toggle .quick-toggle-arrow:active,
 .quick-toggle-has-menu .quick-toggle-menu-button:checked,
 .quick-menu-toggle .quick-toggle-arrow:checked {
-  color: var(--accent_text);
-  background-color: var(--accent) !important;
+  color: var(--shell_accent_text);
+  background-color: var(--shell_accent) !important;
 }
 .quick-toggle-has-menu:ltr .quick-toggle-menu-button,
 .quick-menu-toggle:ltr .quick-toggle-arrow {
@@ -164,8 +164,8 @@ stage {
 .calendar-day { color: var(--text_secondary); border-radius: 7px; }
 .calendar-day:hover { color: var(--text); background-color: var(--surface_hover); }
 .calendar-day:selected {
-  color: var(--accent_text);
-  background-color: var(--accent);
+  color: var(--shell_accent_text);
+  background-color: var(--shell_accent);
 }
 
 .message-list-placeholder { color: var(--text_muted); }
@@ -228,7 +228,7 @@ stage {
 }
 .workspace-thumbnail:active,
 .workspace-thumbnail:checked {
-  border-color: var(--accent);
+  border-color: var(--shell_accent);
 }
 
 .modal-dialog {
@@ -246,9 +246,9 @@ stage {
 }
 .modal-dialog .modal-dialog-button:hover { background-color: var(--surface_hover); }
 .modal-dialog .modal-dialog-button.default {
-  color: var(--accent_text);
-  background-color: var(--accent);
-  border-color: var(--accent);
+  color: var(--shell_accent_text);
+  background-color: var(--shell_accent);
+  border-color: var(--shell_accent);
 }
 
 .osd-window {
@@ -259,10 +259,10 @@ stage {
   padding: 8px;
 }
 .osd-window .level { background-color: var(--surface_alt); }
-.osd-window .level-bar { background-color: var(--accent); }
+.osd-window .level-bar { background-color: var(--shell_accent); }
 .slider {
   -barlevel-height: 4px;
   -barlevel-background-color: var(--surface_alt);
-  -barlevel-active-background-color: var(--accent);
+  -barlevel-active-background-color: var(--shell_accent);
   -barlevel-overdrive-background-color: var(--danger);
 }
