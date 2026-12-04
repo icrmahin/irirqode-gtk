@@ -71,11 +71,31 @@ install_dependencies() {
   case "$DISTRO_ID $DISTRO_LIKE" in
     *debian*|*ubuntu*)
       run_root apt-get update
+      run_root apt-get install -y --no-install-recommends curl ca-certificates gnupg
+      local arch
+      arch="$(dpkg --print-architecture)"
+      if [[ "$arch" == "amd64" || "$arch" == "arm64" ]]; then
+        log "Configuring the Node.js 26 LTS repository for Debian/Ubuntu."
+        curl -fsSL https://deb.nodesource.com/setup_26.x -o "$TMP_ROOT/nodesource-setup.sh"
+        run_root bash "$TMP_ROOT/nodesource-setup.sh"
+      else
+        warn "NodeSource does not publish the selected architecture; using the distribution's Node.js package."
+      fi
       local packages=(git curl ca-certificates tar python3 nodejs libgtk-3-0 libgtk-4-1 libglib2.0-bin gsettings-desktop-schemas hicolor-icon-theme librsvg2-common)
       if [[ "$DESKTOP_LOWER" == *xfce* ]]; then packages+=(xfconf); fi
       run_root apt-get install -y --no-install-recommends "${packages[@]}"
       ;;
     *fedora*|*rhel*|*centos*|*rocky*|*alma*)
+      if command -v dnf >/dev/null 2>&1; then
+        run_root dnf install -y curl ca-certificates
+      elif command -v yum >/dev/null 2>&1; then
+        run_root yum install -y curl ca-certificates
+      else
+        die "No dnf/yum package manager was found."
+      fi
+      log "Configuring the Node.js 26 LTS repository for RPM-based systems."
+      curl -fsSL https://rpm.nodesource.com/setup_26.x -o "$TMP_ROOT/nodesource-setup.sh"
+      run_root bash "$TMP_ROOT/nodesource-setup.sh"
       local packages=(git curl ca-certificates tar python3 nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme librsvg2)
       if [[ "$DESKTOP_LOWER" == *xfce* ]]; then packages+=(xfconf); fi
       if command -v dnf >/dev/null 2>&1; then
@@ -112,9 +132,12 @@ install_dependencies() {
   command -v git >/dev/null 2>&1 || die "Git is required but was not installed."
   command -v node >/dev/null 2>&1 || die "Node.js is required but was not installed."
   command -v python3 >/dev/null 2>&1 || die "Python 3 is required but was not installed."
-  local node_major
-  node_major="$(node -p 'Number(process.versions.node.split(".")[0])')"
-  (( node_major >= 16 )) || die "Node.js 16 or newer is required; detected $(node --version)."
+  local node_version node_major node_minor
+  node_version="$(node -p 'process.versions.node')"
+  IFS=. read -r node_major node_minor _ <<< "$node_version"
+  if (( node_major < 16 || (node_major == 16 && node_minor < 7) )); then
+    die "Node.js 16.7 or newer is required; detected $(node --version)."
+  fi
 }
 
 if [[ "$EUID" -eq 0 ]] || command -v sudo >/dev/null 2>&1 || command -v doas >/dev/null 2>&1; then
@@ -197,128 +220,12 @@ install_tree() {
 log "Installing GTK theme into the current user's data directory."
 install_tree "$GTK_SOURCE" "$THEME_DEST"
 
-log "Assembling the IRIQODE desktop icon theme from the VS Code assets."
-mkdir -p "$ICON_STAGE/scalable/places/source" "$ICON_STAGE/scalable/mimetypes" "$ICON_STAGE/256x256/apps"
-
-FOLDER_SOURCE="$SOURCE_ROOT/icons/build/main/folders/filled"
-FILE_SOURCE="$SOURCE_ROOT/icons/files"
-PLACE_DIR="$ICON_STAGE/scalable/places"
-
-[[ -f "$FOLDER_SOURCE/folder_dark.variant.carbon.svg" ]] || die "Generated default folder SVG is missing."
-[[ -f "$FOLDER_SOURCE/folder_open.accent.white.svg" ]] || die "Generated open-folder SVG is missing."
-
-# Keep the full filled and outlined IRIQODE folder collection available.
-cp -a "$SOURCE_ROOT/icons/build/main/folders/." "$ICON_STAGE/scalable/places/source/"
-cp "$FOLDER_SOURCE/folder_dark.variant.carbon.svg" "$PLACE_DIR/folder.svg"
-cp "$FOLDER_SOURCE/folder_open.accent.white.svg" "$PLACE_DIR/folder-open.svg"
-cp "$PLACE_DIR/folder.svg" "$PLACE_DIR/inode-directory.svg"
-cp "$PLACE_DIR/folder-open.svg" "$PLACE_DIR/inode-directory-open.svg"
-cp "$PLACE_DIR/folder.svg" "$PLACE_DIR/user-home.svg"
-
-copy_folder_pair() {
-  local icon_name="$1" source_name="$2"
-  local closed="$FOLDER_SOURCE/folder_${source_name}.variant.carbon.svg"
-  local opened="$FOLDER_SOURCE/folder_${source_name}_open.accent.white.svg"
-  [[ -f "$closed" ]] || die "Missing IRIQODE folder asset: $closed"
-  cp "$closed" "$PLACE_DIR/${icon_name}.svg"
-  if [[ -f "$opened" ]]; then
-    cp "$opened" "$PLACE_DIR/${icon_name}-open.svg"
-  else
-    cp "$FOLDER_SOURCE/folder_open.accent.white.svg" "$PLACE_DIR/${icon_name}-open.svg"
-  fi
-}
-
-copy_folder_pair folder-applications app
-copy_folder_pair folder-download assets
-copy_folder_pair folder-music assets
-copy_folder_pair folder-videos images
-copy_folder_pair folder-remote server
-copy_folder_pair folder-assets assets
-copy_folder_pair folder-components components
-copy_folder_pair folder-config config
-copy_folder_pair folder-database database
-copy_folder_pair folder-development src
-copy_folder_pair folder-documents docs
-copy_folder_pair folder-fonts fonts
-copy_folder_pair folder-git git
-copy_folder_pair folder-images images
-copy_folder_pair folder-network api
-copy_folder_pair folder-packages packages
-copy_folder_pair folder-publicshare public
-copy_folder_pair folder-scripts scripts
-copy_folder_pair folder-server server
-copy_folder_pair folder-tests test
-
-copy_mime_icon() {
-  local source_name="$1" mime_name="$2"
-  [[ -f "$FILE_SOURCE/$source_name.svg" ]] || die "Missing IRIQODE file icon: $FILE_SOURCE/$source_name.svg"
-  cp "$FILE_SOURCE/$source_name.svg" "$ICON_STAGE/scalable/mimetypes/$mime_name.svg"
-}
-copy_mime_icon js application-javascript
-copy_mime_icon js text-x-javascript
-copy_mime_icon typescript application-x-typescript
-copy_mime_icon python text-x-python
-copy_mime_icon json application-json
-copy_mime_icon html text-html
-copy_mime_icon css text-css
-copy_mime_icon markdown text-markdown
-copy_mime_icon svg image-svg+xml
-copy_mime_icon image image-x-generic
-copy_mime_icon pdf application-pdf
-copy_mime_icon zip application-zip
-copy_mime_icon yaml application-yaml
-copy_mime_icon xml application-xml
-
-cp "$SOURCE_ROOT/assets/iriqode-icon.png" "$ICON_STAGE/256x256/apps/irirqode.png"
-if [[ -f "$SOURCE_ROOT/vendor/nacre-icons/LICENSE.txt" ]]; then
-  cp "$SOURCE_ROOT/vendor/nacre-icons/LICENSE.txt" "$ICON_STAGE/THIRD-PARTY-LICENSE-NACRE.txt"
-fi
-
-cat > "$ICON_STAGE/README.txt" <<'ICON_README'
-IRIQODE icon theme
-==================
-
-Folder, file-type and application artwork is sourced from the IRIQODE Visual
-Studio Code repository and its pinned Nacre icon submodule.
-
-Nacre icon artwork is distributed under the MIT License. The original
-copyright and license are preserved in THIRD-PARTY-LICENSE-NACRE.txt.
-
-The GTK installer installs this theme for the current user only.
-ICON_README
-
-cat > "$ICON_STAGE/index.theme" <<'INDEX_THEME'
-[Icon Theme]
-Name=IRIQODE
-Comment=IRIQODE folder and file artwork
-Inherits=Adwaita,hicolor
-Directories=256x256/apps,scalable/places,scalable/mimetypes
-
-[256x256/apps]
-Size=256
-Type=Fixed
-Context=Applications
-
-[scalable/places]
-Size=48
-MinSize=16
-MaxSize=256
-Type=Scalable
-Context=Places
-
-[scalable/mimetypes]
-Size=48
-MinSize=16
-MaxSize=256
-Type=Scalable
-Context=MimeTypes
-INDEX_THEME
-
+log "Generating the complete freedesktop icon theme from IRIQODE's folder and file mappings."
+python3 "$ROOT/scripts/build-icon-theme.py" "$SOURCE_ROOT" "$ICON_STAGE"
+[[ -f "$ICON_STAGE/index.theme" ]] || die "Icon theme generation failed."
 log "Installing IRIQODE icon theme."
 install_tree "$ICON_STAGE" "$ICON_DEST"
 
-# GTK reads these files when no desktop settings service supplies values.
-# Existing keys and unrelated settings are retained.
 update_gtk_settings() {
   local file="$1" theme="$2" icon="$3" prefer_dark="$4"
   python3 - "$file" "$theme" "$icon" "$prefer_dark" <<'PY'
