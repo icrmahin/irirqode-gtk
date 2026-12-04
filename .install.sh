@@ -202,6 +202,10 @@ install_file(){
 
 install_legacy_icon_link(){
   name="$1"
+  legacy_root="$(readlink -m "$HOME/.icons")"
+  xdg_root="$(readlink -m "$DATA_HOME/icons")"
+  # Some systems already symlink ~/.icons to the XDG icon directory.
+  [[ "$legacy_root" != "$xdg_root" ]] || return 0
   target="$HOME/.icons/$name"
   mkdir -p "$HOME/.icons"
   if [[ -L "$target" ]]; then
