@@ -4,7 +4,7 @@
  */
 stage {
   font-family: Cantarell, "Noto Sans", sans-serif;
-  font-size: 11pt;
+  font-size: 10pt;
   color: var(--text);
 }
 
@@ -16,9 +16,11 @@ stage {
 }
 #panel .panel-button {
   color: var(--text_secondary);
-  border-radius: 7px;
-  padding-left: 8px;
-  padding-right: 8px;
+  border-radius: 6px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  padding-left: 6px;
+  padding-right: 6px;
 }
 #panel .panel-button:hover,
 #panel .panel-button:focus {
@@ -39,13 +41,13 @@ stage {
   color: var(--text);
   background-color: var(--surface_bg);
   border: 1px solid var(--shell_border);
-  border-radius: 12px;
-  padding: 6px;
+  border-radius: 9px;
+  padding: 4px;
 }
 .popup-menu-item {
   color: var(--text);
-  border-radius: 7px;
-  padding: 7px 10px;
+  border-radius: 6px;
+  padding: 5px 8px;
 }
 .popup-menu-item:hover,
 .popup-menu-item:focus,
@@ -59,21 +61,31 @@ stage {
   background-color: var(--shell_border_subtle);
 }
 
+/* Compact Quick Settings. Keep GNOME's native layout and widget geometry. */
 .quick-settings {
   color: var(--text);
   background-color: var(--surface_bg);
   border: 1px solid var(--shell_border);
-  border-radius: 13px;
-  padding: 10px;
-  spacing: 10px;
+  border-radius: 11px;
+  padding: 6px;
+  spacing: 6px;
+}
+.quick-settings-grid {
+  spacing-rows: 6px;
+  spacing-columns: 6px;
 }
 .quick-toggle {
   color: var(--text);
   background-color: var(--surface_alt);
   border: 1px solid var(--shell_border_subtle);
-  border-radius: 9px;
-  padding: 8px 10px;
+  border-radius: 7px;
+  padding: 5px 8px;
+  min-height: 38px;
 }
+.quick-toggle > StBoxLayout { spacing: 6px; }
+.quick-toggle .quick-toggle-icon { icon-size: 18px; }
+.quick-toggle .quick-toggle-title { font-size: 10pt; }
+.quick-toggle .quick-toggle-subtitle { font-size: 8.5pt; }
 .quick-toggle:hover {
   color: var(--text);
   background-color: var(--surface_hover);
@@ -84,13 +96,59 @@ stage {
   border-color: var(--accent);
 }
 .quick-toggle:checked .quick-toggle-icon,
-.quick-toggle:checked .quick-toggle-title {
+.quick-toggle:checked .quick-toggle-title,
+.quick-toggle:checked .quick-toggle-subtitle {
   color: var(--accent_text);
 }
+
+/* GNOME 44 and 48+ use different names for the split-toggle arrow control. */
+.quick-toggle-has-menu .quick-toggle-menu-button,
+.quick-menu-toggle .quick-toggle-arrow {
+  color: var(--text);
+  background-color: var(--surface_alt) !important;
+  border: 0;
+  padding: 5px 7px;
+}
+.quick-toggle-has-menu .quick-toggle-menu-button:hover,
+.quick-menu-toggle .quick-toggle-arrow:hover {
+  color: var(--text);
+  background-color: var(--surface_hover) !important;
+}
+.quick-toggle-has-menu .quick-toggle-menu-button:active,
+.quick-menu-toggle .quick-toggle-arrow:active,
+.quick-toggle-has-menu .quick-toggle-menu-button:checked,
+.quick-menu-toggle .quick-toggle-arrow:checked {
+  color: var(--accent_text);
+  background-color: var(--accent) !important;
+}
+.quick-toggle-has-menu:ltr .quick-toggle-menu-button,
+.quick-menu-toggle:ltr .quick-toggle-arrow {
+  border-radius: 0 7px 7px 0;
+}
+.quick-toggle-has-menu:rtl .quick-toggle-menu-button,
+.quick-menu-toggle:rtl .quick-toggle-arrow {
+  border-radius: 7px 0 0 7px;
+}
+
+.quick-slider > StBoxLayout { spacing: 5px; }
+.quick-slider .icon-button { padding: 4px; }
+.quick-slider .slider-bin {
+  min-height: 14px;
+  padding: 4px;
+  border-radius: 99px;
+}
+
 .quick-settings-system-item {
   color: var(--text);
   background-color: var(--panel_bg);
-  border-radius: 9px;
+  border-radius: 7px;
+  padding: 5px;
+}
+.quick-settings-system-item > StBoxLayout { spacing: 6px; }
+.quick-settings-system-item .icon-button {
+  min-height: 30px;
+  min-width: 30px;
+  padding: 4px;
 }
 
 .calendar {
@@ -115,7 +173,7 @@ stage {
   color: var(--text);
   background-color: var(--surface_bg);
   border: 1px solid var(--shell_border);
-  border-radius: 11px;
+  border-radius: 8px;
 }
 .notification-banner .notification-button {
   color: var(--text);
@@ -135,8 +193,8 @@ stage {
   color: var(--text);
   background-color: var(--surface_bg);
   border: 1px solid var(--shell_border);
-  border-radius: 10px;
-  padding: 8px 12px;
+  border-radius: 8px;
+  padding: 6px 9px;
 }
 .search-entry:focus { border-color: var(--focus); }
 .search-section-header { color: var(--text_muted); }
@@ -154,8 +212,8 @@ stage {
 #dash .dash-background {
   background-color: var(--surface_bg);
   border: 1px solid var(--shell_border);
-  border-radius: 18px;
-  padding: 6px;
+  border-radius: 14px;
+  padding: 4px;
 }
 .app-well-app .overview-icon { color: var(--text); }
 .app-well-app:hover .overview-icon,
@@ -177,7 +235,7 @@ stage {
   color: var(--text);
   background-color: var(--surface_bg);
   border: 1px solid var(--shell_border);
-  border-radius: 13px;
+  border-radius: 9px;
 }
 .modal-dialog .modal-dialog-content { color: var(--text); }
 .modal-dialog .modal-dialog-button {
@@ -197,8 +255,8 @@ stage {
   color: var(--text);
   background-color: var(--surface_bg);
   border: 1px solid var(--shell_border);
-  border-radius: 13px;
-  padding: 12px;
+  border-radius: 9px;
+  padding: 8px;
 }
 .osd-window .level { background-color: var(--surface_alt); }
 .osd-window .level-bar { background-color: var(--accent); }
