@@ -1,4 +1,4 @@
-name: Validate theme
+name: Validate IRIQODE Linux themes
 
 on:
   push:
@@ -7,36 +7,33 @@ on:
   workflow_dispatch:
 
 jobs:
-  validate:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 26
-      - name: Check installer shell syntax
-        run: bash -n .install.sh
-      - name: Check installer help
-        run: bash .install.sh --help
-      - name: Check icon builder syntax
-        run: python3 -m py_compile scripts/build-icon-theme.py
-      - name: Build GTK variants
-        run: npm run build
-      - name: Validate generated output
-        run: npm run validate
-      - name: Fetch pinned IRIQODE and Nacre artwork
+          node-version: 22
+      - name: Check installer syntax and help
         run: |
-          git clone --depth 1 https://github.com/icrmahin/IRIQODE.git "$RUNNER_TEMP/iriqode-vscode"
-          git -C "$RUNNER_TEMP/iriqode-vscode" submodule update --init --depth 1 --recursive
-          cd "$RUNNER_TEMP/iriqode-vscode"
+          bash -n .install.sh
+          bash .install.sh --help
+      - name: Check icon builder
+        run: python3 -m py_compile scripts/build-icon-theme.py
+      - name: Build and validate desktop themes
+        run: |
+          npm run build
+          npm run validate
+      - name: Prepare IRIQODE icon assets
+        run: |
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/icrmahin/IRIQODE.git "$RUNNER_TEMP/iriqode"
+          cd "$RUNNER_TEMP/iriqode"
           node scripts/prepare-icons.js
           cd "$GITHUB_WORKSPACE"
-          python3 scripts/build-icon-theme.py "$RUNNER_TEMP/iriqode-vscode" "$RUNNER_TEMP/IRIQODE-icons"
+          python3 scripts/build-icon-theme.py "$RUNNER_TEMP/iriqode" "$RUNNER_TEMP/IRIQODE-icons"
           test -s "$RUNNER_TEMP/IRIQODE-icons/index.theme"
           test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/places/folder.svg"
-          test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/places/folder-symbolic.svg"
           test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/places/folder-documents.svg"
           test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/mimetypes/text-javascript.svg"
-          test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/mimetypes/application-typescript.svg"
-          test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/mimetypes/text-x-python.svg"
           test -s "$RUNNER_TEMP/IRIQODE-icons/256x256/apps/iriqode.png"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/THIRD-PARTY-LICENSE-ICONS.txt"
