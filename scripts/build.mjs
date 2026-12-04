@@ -15,7 +15,6 @@ for (const variant of ["dark", "light"]) {
     await writeFile(resolve(dir, "colors.css"), palette);
     await writeFile(resolve(dir, "gtk.css"), await readFile(resolve("templates", "gtk" + gtk + ".css.tpl"), "utf8"));
   }
-}
   await writeFile(resolve("dist", "IRIQODE-" + variant, "index.theme"), `[Desktop Entry]
 Type=X-GNOME-Metatheme
 Name=IRIQODE-${variant}
