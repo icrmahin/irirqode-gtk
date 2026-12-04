@@ -279,6 +279,7 @@ PY
   fi
 
   if [[ "$IS_PLASMA" -eq 1 ]]; then
+    set_gsetting org.gnome.desktop.interface color-scheme "$([[ "$VARIANT" == dark ]] && printf "'prefer-dark'" || printf "'prefer-light'")"
     KDE_ROOT="$GTK_SOURCE/kde"
     COLOR_SCHEME="$KDE_ROOT/color-schemes/$COLOR_SCHEME_NAME.colors"
     PLASMA_STYLE="$KDE_ROOT/plasma/desktoptheme/$PLASMA_STYLE_NAME"
@@ -312,9 +313,11 @@ PY
       plasma-apply-lookandfeel --apply "$LOOK_AND_FEEL_ID" >/dev/null 2>&1 ||
         warn "Could not activate the IRIQODE Global Theme; color scheme and Plasma Style are still applied individually."
       # Ensure the two explicit components remain selected after applying defaults.
-      kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$COLOR_SCHEME_NAME"
-      kwriteconfig6 --file kdeglobals --group Icons --key Theme "$ICON_THEME_NAME"
-      kwriteconfig6 --file plasmarc --group Theme --key name "$PLASMA_STYLE_NAME"
+      if command -v kwriteconfig6 >/dev/null 2>&1; then
+        kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$COLOR_SCHEME_NAME"
+        kwriteconfig6 --file kdeglobals --group Icons --key Theme "$ICON_THEME_NAME"
+        kwriteconfig6 --file plasmarc --group Theme --key name "$PLASMA_STYLE_NAME"
+      fi
       command -v plasma-apply-colorscheme >/dev/null 2>&1 &&
         plasma-apply-colorscheme "$COLOR_SCHEME_NAME" >/dev/null 2>&1 || true
       command -v plasma-apply-desktoptheme >/dev/null 2>&1 &&
