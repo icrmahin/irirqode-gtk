@@ -173,27 +173,28 @@ def main() -> None:
         fail("the IRIQODE application PNG was not generated")
     shutil.copyfile(app_icon, output_root / "256x256" / "apps" / "iriqode.png")
 
-    nacre_license = source_root / "vendor" / "nacre-icons" / "LICENSE.txt"
-    if nacre_license.is_file():
-        shutil.copyfile(nacre_license, output_root / "THIRD-PARTY-LICENSE-NACRE.txt")
+    upstream_license = source_root / "vendor" / "iriqode-icons" / "LICENSE.txt"
+    if upstream_license.is_file():
+        shutil.copyfile(upstream_license, output_root / "THIRD-PARTY-LICENSE-ICONS.txt")
     else:
-        fail("Nacre LICENSE.txt is missing; refusing to ship unlicensed copied artwork")
+        fail("The upstream icon artwork license is missing; refusing to ship unlicensed copied artwork")
 
     (output_root / "README.txt").write_text(
         "IRIQODE icon theme\n"
         "==================\n\n"
-        "Folder, file-type and application artwork is sourced from the IRIQODE "
-        "Visual Studio Code repository and its pinned Nacre icon submodule.\n"
-        "Nacre icon artwork is distributed under the MIT License. The original "
-        "copyright and license are in THIRD-PARTY-LICENSE-NACRE.txt.\n",
+        "Folder, file-type and application artwork is generated from the IRIQODE "
+        "Visual Studio Code repository's pinned icon source.\n"
+        "The original MIT copyright and license notice is included in "
+        "THIRD-PARTY-LICENSE-ICONS.txt.\n",
         encoding="utf-8",
     )
+
 
     (output_root / "index.theme").write_text(
         "[Icon Theme]\n"
         "Name=IRIQODE\n"
         "Comment=IRIQODE file, folder and application artwork\n"
-        "Inherits=Adwaita,hicolor\n"
+        "Inherits=hicolor\n"
         "Directories=256x256/apps,scalable/places,scalable/mimetypes\n\n"
         "[256x256/apps]\n"
         "Size=256\n"
