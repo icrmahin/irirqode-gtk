@@ -50,7 +50,7 @@ Existing theme directories and modified GTK CSS files are backed up before repla
 
 - GNOME Shell themes require the User Themes extension. On Wayland, log out and back in after changing Shell themes.
 - libadwaita has no supported global theme API. IRIQODE installs a user CSS override for common color roles and controls, but app-specific styles can still override it.
-- KDE Plasma receives native colors and a Plasma Style. Qt controls keep the selected Qt widget style (normally Breeze); IRIQODE does not ship a QStyle plugin.
+- KDE Plasma receives its native color scheme and Plasma Style. Plasma 6 also applies the IRIQODE Global Theme without resetting the panel layout. Qt controls keep the selected Qt widget style (normally Breeze); IRIQODE does not ship a QStyle plugin.
 - Application-specific appearance settings can override desktop theme preferences.
 
 See docs/COMPATIBILITY.md.
