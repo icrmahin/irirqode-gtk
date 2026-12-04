@@ -113,15 +113,34 @@ def main() -> None:
     mime_seen: set[Path] = set()
     extension_mappings = theme.get("fileExtensions", {})
     mime_aliases = 0
+    mime_overrides = {
+        "js": ("text/javascript", "application/javascript"),
+        "mjs": ("text/javascript", "application/javascript"),
+        "cjs": ("text/javascript", "application/javascript"),
+        "jsx": ("text/javascript", "application/javascript"),
+        "ts": ("application/typescript", "text/x-typescript"),
+        "tsx": ("application/typescript", "text/x-typescript"),
+        "py": ("text/x-python",),
+        "html": ("text/html",),
+        "css": ("text/css",),
+        "json": ("application/json",),
+        "md": ("text/markdown",),
+        "svg": ("image/svg+xml",),
+    }
     for extension, definition_id in extension_mappings.items():
         ext = safe_icon_name(str(extension).lstrip("."))
         if not ext or ext == "unknown":
             continue
         mime, _encoding = mimetypes.guess_type(f"file.{ext}", strict=False)
-        mime_name = mime.replace("/", "-") if mime else f"application-x-extension-{ext}"
-        destination = mimetypes_dir / f"{safe_icon_name(mime_name)}.svg"
-        if copy_alias(definition_id, destination, mime_seen):
-            mime_aliases += 1
+        mime_names = list(mime_overrides.get(ext, ()))
+        if not mime_names and mime:
+            mime_names.append(mime)
+        if not mime_names:
+            mime_names.append(f"application/x-extension-{ext}")
+        for mime_name in mime_names:
+            destination = mimetypes_dir / f"{safe_icon_name(mime_name.replace('/', '-'))}.svg"
+            if copy_alias(definition_id, destination, mime_seen):
+                mime_aliases += 1
 
     # Generic file fallback.
     copy_alias(theme.get("file", ""), mimetypes_dir / "application-octet-stream.svg")
