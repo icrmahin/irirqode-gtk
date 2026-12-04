@@ -70,12 +70,6 @@ def main() -> None:
     (output_root / "scalable" / "mimetypes").mkdir(parents=True)
     (output_root / "256x256" / "apps").mkdir(parents=True)
 
-    # Keep the source SVG catalogue intact inside the theme for provenance,
-    # while publishing freedesktop names for file managers and GTK apps.
-    source_assets = output_root / "source"
-    shutil.copytree(source_root / "icons" / "files", source_assets / "files")
-    shutil.copytree(source_root / "icons" / "build" / "main" / "folders", source_assets / "folders")
-
     places = output_root / "scalable" / "places"
     mimetypes_dir = output_root / "scalable" / "mimetypes"
 
@@ -194,7 +188,8 @@ def main() -> None:
         "[Icon Theme]\n"
         "Name=IRIQODE\n"
         "Comment=IRIQODE file, folder and application artwork\n"
-        "Inherits=hicolor\n"
+        "Example=folder\n"
+        "Inherits=Adwaita,hicolor\n"
         "Directories=256x256/apps,scalable/places,scalable/mimetypes\n\n"
         "[256x256/apps]\n"
         "Size=256\n"
