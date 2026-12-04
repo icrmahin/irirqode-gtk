@@ -1,0 +1,3 @@
+[submodule "vendor/Graphite-gtk-theme"]
+	path = vendor/Graphite-gtk-theme
+	url = https://github.com/vinceliuice/Graphite-gtk-theme.git
