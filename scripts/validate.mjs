@@ -73,6 +73,14 @@ for (const variant of ["dark","light"]) {
   assert.ok(shell.includes("color: rgb("), "GNOME Shell primary text must be emitted as a solid color");
   assert.ok(shell.includes("font-size: 10pt"), "GNOME Shell compact typography is missing");
   assert.ok(shell.includes("spacing-rows: 6px"), "GNOME Quick Settings compact grid spacing is missing");
+  assert.ok(!shell.includes("var(--accent)"), "GNOME Shell must not use the coral application accent token");
+  if (variant === "dark") {
+    assert.ok(shell.includes("rgb(232, 232, 232)"), "Dark Shell active accent must be monochrome light gray");
+    assert.ok(shell.includes("rgb(23, 23, 23)"), "Dark Shell active foreground must be monochrome dark");
+  } else {
+    assert.ok(shell.includes("rgb(56, 56, 56)"), "Light Shell active accent must be monochrome dark gray");
+    assert.ok(shell.includes("rgb(255, 255, 255)"), "Light Shell active foreground must be white");
+  }
 
   const metadata=await readFile(resolve(root,"index.theme"),"utf8");
   assert.ok(metadata.includes("GtkTheme=IRIQODE-"+variant), "GTK theme metadata missing");
