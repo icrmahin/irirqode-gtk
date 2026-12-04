@@ -5,6 +5,7 @@
  */
 * {
   color: @text;
+  font-size: 10pt;
   background-clip: padding-box;
   -GtkWidget-focus-line-width: 2;
   -GtkWidget-focus-padding: 2;
@@ -46,7 +47,7 @@ notebook > header tab {
   background-color: @panel_bg;
   color: @text_secondary;
   border: 1px solid transparent;
-  padding: 7px 12px;
+  padding: 5px 8px;
 }
 notebook > header tab:checked {
   background-color: @window_bg;
@@ -60,10 +61,10 @@ button, .button {
   background-color: @surface_bg;
   color: @text;
   border: 1px solid @border;
-  border-radius: 7px;
+  border-radius: 6px;
   box-shadow: none;
   text-shadow: none;
-  padding: 6px 10px;
+  padding: 4px 8px;
 }
 button:hover, .button:hover {
   background-color: @surface_hover;
@@ -97,7 +98,8 @@ entry, spinbutton, combobox, .linked entry, .linked spinbutton {
   color: @text;
   border: 1px solid @border_strong;
   border-radius: 6px;
-  min-height: 28px;
+  min-height: 24px;
+  padding: 3px 7px;
   caret-color: @accent;
   box-shadow: none;
 }
@@ -165,9 +167,9 @@ menu, .menu, .context-menu, popover, .popover {
   background-color: @surface_bg;
   color: @text;
   border: 1px solid @border;
-  border-radius: 8px;
+  border-radius: 7px;
 }
-menuitem, .menuitem { color: @text; padding: 6px 10px; }
+menuitem, .menuitem { color: @text; padding: 4px 8px; }
 menuitem:hover, .menuitem:hover {
   background-color: @surface_hover;
   color: @text;
