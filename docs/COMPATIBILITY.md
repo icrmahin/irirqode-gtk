@@ -18,11 +18,15 @@ WhiteSur GTK is the reference for component coverage and version-aware Shell sel
 
 Each variant includes a dedicated gnome-shell/gnome-shell.css. The installer places it in ~/.themes/IRIQODE-Dark or ~/.themes/IRIQODE-Light, installs/enables the User Themes extension where available, and selects the corresponding Shell theme. On Wayland, log out and back in to reload the Shell stylesheet.
 
-The Shell uses compact 10pt typography, 6px Quick Settings spacing, and a 38px minimum quick-toggle height. Both GNOME 44's .quick-menu-toggle/.quick-toggle-arrow and GNOME 48+'s .quick-toggle-has-menu/.quick-toggle-menu-button split-control classes are styled. The installer does not override GNOME's system accent setting, so active controls use IRIQODE coral rather than an unrelated desktop accent.
+The Shell uses compact 10pt typography, 6px Quick Settings spacing, and a 38px minimum quick-toggle height. Both GNOME 44's .quick-menu-toggle/.quick-toggle-arrow and GNOME 48+'s .quick-toggle-has-menu/.quick-toggle-menu-button split-control classes are styled. Shell active states use dedicated monochrome tokens: light gray with dark foreground in dark mode, and dark gray with white foreground in light mode. GTK application controls retain the IRIQODE coral accent. The installer does not modify GNOME's global accent preference.
 
 ## Icon coverage
 
-IRIQODE's icon theme is deliberately an overlay, not a complete replacement for Adwaita. Its index declares `Inherits=Adwaita,hicolor`, and the installer installs `adwaita-icon-theme`. IRIQODE overrides folders and supported file/MIME names; GNOME Shell's system, status, action, settings and device icons fall back to Adwaita when no IRIQODE icon exists.
+The IRIQODE icon theme is a complete desktop pack. It merges the pinned WhiteSur icon catalogue (applications, actions, devices, categories, emblems, places, MIME and status icons), then overlays IRIQODE's own folder and file/MIME artwork. The theme declares `Inherits=Adwaita,hicolor` as its final fallback. The pinned WhiteSur GPL-3.0 license and the original IRIQODE icon-artwork license are included in the installed icon directory.
+
+## Cursor theme
+
+The installer packages the prebuilt Xcursor and scalable cursor assets from the pinned WhiteSur Cursors source as `IRIQODE-Cursors`. It activates the theme through GNOME's cursor-theme setting, GTK 3/4 settings, KDE's `kcminputrc`, and Xfce/MATE/Cinnamon settings where their schemas are available. The GPL-3.0 license accompanies the installed cursor theme.
 
 ## KDE Plasma
 
