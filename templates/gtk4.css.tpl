@@ -1,31 +1,31 @@
 /* IRIQODE GTK 4 generated stylesheet. */
-window, .background { background: @window_bg; color: @text; }
-.view, textview text, listview, gridview { background: @view_bg; color: @text; }
-headerbar, .titlebar { background: @header_bg; color: @text; border-bottom: 1px solid @border; box-shadow: none; }
-.navigation-sidebar, .sidebar, placessidebar { background: @surface_bg; color: @text; }
-toolbar, .toolbar { background: @panel_bg; color: @text; }
-button { background: @surface_bg; color: @text; border: 1px solid @border; border-radius: 7px; box-shadow: none; padding: 6px 10px; }
-button:hover { background: @surface_hover; border-color: @border_strong; }
-button:active, button:checked { background: @surface_active; }
-button:disabled { background: @panel_bg; color: @text_disabled; border-color: @border_subtle; }
-button.suggested-action { background: @accent; color: @accent_text; border-color: @accent; }
-button.suggested-action:hover { background: @accent_hover; }
-button.destructive-action { background: @danger; color: #FFFFFF; }
-entry, spinbutton, dropdown, combobox { background: @surface_bg; color: @text; border: 1px solid @border_strong; border-radius: 6px; caret-color: @accent; box-shadow: none; }
-entry:focus, spinbutton:focus, dropdown:focus { border-color: @focus; }
-check, radio { background: @surface_bg; color: @text; border: 1px solid @border_strong; }
-check:checked, radio:checked { background: @accent; color: @accent_text; border-color: @accent; }
-switch { background: @surface_alt; border: 1px solid @border_strong; }
-switch:checked { background: @accent; border-color: @accent; }
-switch slider { background: @text; }
-scale trough, progressbar trough { background: @surface_alt; border-radius: 99px; }
-scale highlight, progressbar progress { background: @accent; border-radius: 99px; }
+window, .background { background: var(--window_bg); color: var(--text); }
+.view, textview text, listview, gridview { background: var(--view_bg); color: var(--text); }
+headerbar, .titlebar { background: var(--header_bg); color: var(--text); border-bottom: 1px solid var(--border); box-shadow: none; }
+.navigation-sidebar, .sidebar, placessidebar { background: var(--surface_bg); color: var(--text); }
+toolbar, .toolbar { background: var(--panel_bg); color: var(--text); }
+button { background: var(--surface_bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; box-shadow: none; padding: 6px 10px; }
+button:hover { background: var(--surface_hover); border-color: var(--border_strong); }
+button:active, button:checked { background: var(--surface_active); }
+button:disabled { background: var(--panel_bg); color: var(--text_disabled); border-color: var(--border_subtle); }
+button.suggested-action { background: var(--accent); color: var(--accent_text); border-color: var(--accent); }
+button.suggested-action:hover { background: var(--accent_hover); }
+button.destructive-action { background: var(--danger); color: #FFFFFF; }
+entry, spinbutton, dropdown, combobox { background: var(--surface_bg); color: var(--text); border: 1px solid var(--border_strong); border-radius: 6px; caret-color: var(--accent); box-shadow: none; }
+entry:focus, spinbutton:focus, dropdown:focus { border-color: var(--focus); }
+check, radio { background: var(--surface_bg); color: var(--text); border: 1px solid var(--border_strong); }
+check:checked, radio:checked { background: var(--accent); color: var(--accent_text); border-color: var(--accent); }
+switch { background: var(--surface_alt); border: 1px solid var(--border_strong); }
+switch:checked { background: var(--accent); border-color: var(--accent); }
+switch slider { background: var(--text); }
+scale trough, progressbar trough { background: var(--surface_alt); border-radius: 99px; }
+scale highlight, progressbar progress { background: var(--accent); border-radius: 99px; }
 scrollbar { background: transparent; }
-scrollbar slider { background: @scrollbar; border-radius: 99px; min-width: 6px; min-height: 6px; }
-scrollbar slider:hover { background: @scrollbar_hover; }
-popover, popover contents, menu { background: @surface_bg; color: @text; border: 1px solid @border; border-radius: 8px; }
-popover modelbutton:hover, menuitem:hover { background: @surface_hover; color: @text; }
-tooltip { background: @surface_bg; color: @text; border: 1px solid @border; }
-row:selected, listview row:selected, gridview child:selected { background: @selection_bg; color: @text; }
-*:focus-visible { outline: 1px solid @focus; outline-offset: 1px; }
-*:drop(active) { outline-color: @accent; }
+scrollbar slider { background: var(--scrollbar); border-radius: 99px; min-width: 6px; min-height: 6px; }
+scrollbar slider:hover { background: var(--scrollbar_hover); }
+popover, popover contents, menu { background: var(--surface_bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; }
+popover modelbutton:hover, menuitem:hover { background: var(--surface_hover); color: var(--text); }
+tooltip { background: var(--surface_bg); color: var(--text); border: 1px solid var(--border); }
+row:selected, listview row:selected, gridview child:selected { background: var(--selection_bg); color: var(--text); }
+*:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+*:drop(active) { outline-color: var(--accent); }
