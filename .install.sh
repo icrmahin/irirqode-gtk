@@ -3,7 +3,12 @@ set -Eeuo pipefail
 
 GTK_REPO_URL="https://github.com/icrmahin/irirqode-gtk.git"
 IRIQODE_REPO_URL="https://github.com/icrmahin/IRIQODE.git"
+WHITE_SUR_ICON_REPO_URL="https://github.com/vinceliuice/WhiteSur-icon-theme.git"
+WHITE_SUR_ICON_COMMIT="73d8040da51a9ed74e47c7366e7e9ff437601a5c"
+WHITE_SUR_CURSOR_REPO_URL="https://github.com/vinceliuice/WhiteSur-cursors.git"
+WHITE_SUR_CURSOR_COMMIT="e190baf618ed95ee217d2fd45589bd309b37672b"
 ICON_THEME_NAME="IRIQODE"
+CURSOR_THEME_NAME="IRIQODE-Cursors"
 USER_THEME_EXTENSION="user-theme@gnome-shell-extensions.gcampax.github.com"
 VARIANT="dark"
 ACTIVATE=1
@@ -56,6 +61,15 @@ SUDO=""
 if command -v sudo >/dev/null 2>&1; then SUDO=sudo
 elif command -v doas >/dev/null 2>&1; then SUDO=doas; fi
 run_root(){ [[ -n "$SUDO" ]] || die "Package installation needs sudo or doas."; "$SUDO" "$@"; }
+
+fetch_pinned_repo(){
+  url="$1"; commit="$2"; destination="$3"
+  mkdir -p "$destination"
+  git -C "$destination" init -q
+  git -C "$destination" remote add origin "$url"
+  git -C "$destination" fetch --quiet --depth 1 origin "$commit"
+  git -C "$destination" checkout --quiet --detach FETCH_HEAD
+}
 
 install_dependencies(){
   log "Detected $DISTRO_LABEL; installing build and GTK dependencies."
@@ -139,18 +153,38 @@ node "$SOURCE_ROOT/scripts/prepare-icons.js"
 [[ -f "$SOURCE_ROOT/themes/iriqode-file-icons.json" ]] || die "IRIQODE file icon map generation failed."
 [[ -f "$SOURCE_ROOT/themes/iriqode-product-icons.json" ]] || die "IRIQODE product icon map generation failed."
 
+WHITE_SUR_ICON_ROOT="$TMP_ROOT/whitesur-icon-source"
+WHITE_SUR_CURSOR_ROOT="$TMP_ROOT/whitesur-cursor-source"
+log "Fetching pinned WhiteSur full icon and cursor sources."
+fetch_pinned_repo "$WHITE_SUR_ICON_REPO_URL" "$WHITE_SUR_ICON_COMMIT" "$WHITE_SUR_ICON_ROOT"
+fetch_pinned_repo "$WHITE_SUR_CURSOR_REPO_URL" "$WHITE_SUR_CURSOR_COMMIT" "$WHITE_SUR_CURSOR_ROOT"
+
 GTK_SOURCE="$ROOT/dist/$THEME_NAME"
 ICON_STAGE="$TMP_ROOT/IRIQODE-icons"
 ICON_DEST="$DATA_HOME/icons/$ICON_THEME_NAME"
+CURSOR_STAGE="$TMP_ROOT/IRIQODE-cursors"
+CURSOR_DEST="$DATA_HOME/icons/$CURSOR_THEME_NAME"
 [[ -f "$GTK_SOURCE/gtk-3.0/gtk.css" ]] || die "GTK 3 output missing."
 [[ -f "$GTK_SOURCE/gtk-4.0/gtk.css" ]] || die "GTK 4 output missing."
 [[ -f "$GTK_SOURCE/gtk-4.0/iriqode-compat.css" ]] || die "GTK 4 compatibility output missing."
 [[ -f "$GTK_SOURCE/gnome-shell/gnome-shell.css" ]] || die "GNOME Shell output missing."
 
-log "Building the IRIQODE freedesktop icon theme."
-python3 "$ROOT/scripts/build-icon-theme.py" "$SOURCE_ROOT" "$ICON_STAGE"
+log "Building the full IRIQODE application and system icon theme."
+python3 "$ROOT/scripts/build-icon-theme.py" "$SOURCE_ROOT" "$ICON_STAGE" "$WHITE_SUR_ICON_ROOT"
 [[ -s "$ICON_STAGE/index.theme" ]] || die "Icon theme index missing."
-[[ -s "$ICON_STAGE/scalable/places/folder.svg" ]] || die "Default folder SVG missing."
+grep -Fq "Name=IRIQODE" "$ICON_STAGE/index.theme" || die "IRIQODE icon theme identity missing."
+grep -Fq "Inherits=Adwaita,hicolor" "$ICON_STAGE/index.theme" || die "Icon fallback chain missing."
+[[ -s "$ICON_STAGE/places/scalable/folder.svg" ]] || die "Default IRIQODE folder SVG missing."
+[[ -s "$ICON_STAGE/mimes/scalable/text-javascript.svg" ]] || die "IRIQODE MIME icons missing."
+[[ -s "$ICON_STAGE/apps/scalable/iriqode.png" ]] || die "IRIQODE application icon missing."
+[[ -s "$ICON_STAGE/apps/scalable" ]] || die "Full application icon catalogue missing."
+[[ -s "$ICON_STAGE/COPYING-WhiteSur-icon-theme" ]] || die "WhiteSur icon license missing."
+
+log "Building the IRIQODE WhiteSur-style cursor theme."
+python3 "$ROOT/scripts/build-cursor-theme.py" "$WHITE_SUR_CURSOR_ROOT" "$CURSOR_STAGE"
+[[ -s "$CURSOR_STAGE/index.theme" ]] || die "Cursor theme index missing."
+[[ -s "$CURSOR_STAGE/cursors/default" ]] || die "Default cursor asset missing."
+[[ -s "$CURSOR_STAGE/COPYING-WhiteSur-cursors" ]] || die "Cursor theme license missing."
 
 install_tree(){
   source="$1"; destination="$2"; stage="$destination.installing.$$"
@@ -170,16 +204,18 @@ log "Installing IRIQODE GTK and GNOME Shell theme."
 install_tree "$GTK_SOURCE" "$DATA_HOME/themes/$THEME_NAME"
 install_tree "$GTK_SOURCE" "$HOME/.themes/$THEME_NAME"
 install_tree "$ICON_STAGE" "$ICON_DEST"
+install_tree "$CURSOR_STAGE" "$CURSOR_DEST"
 
 if [[ "$ACTIVATE" -eq 1 ]]; then
-  python3 - "$CONFIG_HOME" "$THEME_NAME" "$ICON_THEME_NAME" "$PREFER_DARK" <<'PY'
+  python3 - "$CONFIG_HOME" "$THEME_NAME" "$ICON_THEME_NAME" "$CURSOR_THEME_NAME" "$PREFER_DARK" <<'PY'
 from pathlib import Path
 import sys
 root = Path(sys.argv[1])
 values = {
     "gtk-theme-name": sys.argv[2],
     "gtk-icon-theme-name": sys.argv[3],
-    "gtk-application-prefer-dark-theme": sys.argv[4],
+    "gtk-cursor-theme-name": sys.argv[4],
+    "gtk-application-prefer-dark-theme": sys.argv[5],
 }
 for version in ("gtk-3.0", "gtk-4.0"):
     path = root / version / "settings.ini"
@@ -250,6 +286,7 @@ PY
   if [[ "$IS_GNOME" -eq 1 ]]; then
     set_gsetting org.gnome.desktop.interface gtk-theme "$THEME_NAME"
     set_gsetting org.gnome.desktop.interface icon-theme "$ICON_THEME_NAME"
+    set_gsetting org.gnome.desktop.interface cursor-theme "$CURSOR_THEME_NAME"
     if [[ "$VARIANT" == dark ]]; then set_gsetting org.gnome.desktop.interface color-scheme "'prefer-dark'"
     else set_gsetting org.gnome.desktop.interface color-scheme "'prefer-light'"; fi
 
@@ -269,12 +306,15 @@ PY
   elif [[ "$DESKTOP_LOWER" == *cinnamon* ]]; then
     set_gsetting org.cinnamon.desktop.interface gtk-theme "$THEME_NAME"
     set_gsetting org.cinnamon.desktop.interface icon-theme "$ICON_THEME_NAME"
+    set_gsetting org.cinnamon.desktop.interface cursor-theme "$CURSOR_THEME_NAME"
   elif [[ "$DESKTOP_LOWER" == *mate* ]]; then
     set_gsetting org.mate.interface gtk-theme "$THEME_NAME"
     set_gsetting org.mate.interface icon-theme "$ICON_THEME_NAME"
+    set_gsetting org.mate.peripherals-mouse cursor-theme "$CURSOR_THEME_NAME"
   elif [[ "$DESKTOP_LOWER" == *xfce* ]] && command -v xfconf-query >/dev/null 2>&1; then
     xfconf-query -c xsettings -p /Net/ThemeName --create -t string -s "$THEME_NAME" >/dev/null 2>&1 || true
     xfconf-query -c xsettings -p /Net/IconThemeName --create -t string -s "$ICON_THEME_NAME" >/dev/null 2>&1 || true
+    xfconf-query -c xsettings -p /Gtk/CursorThemeName --create -t string -s "$CURSOR_THEME_NAME" >/dev/null 2>&1 || true
   fi
 
   if [[ "$IS_PLASMA" -eq 1 ]]; then
@@ -298,10 +338,12 @@ PY
     if command -v kwriteconfig6 >/dev/null 2>&1; then
       kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$COLOR_SCHEME_NAME"
       kwriteconfig6 --file kdeglobals --group Icons --key Theme "$ICON_THEME_NAME"
+      kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme "$CURSOR_THEME_NAME"
       kwriteconfig6 --file plasmarc --group Theme --key name "$PLASMA_STYLE_NAME"
     elif command -v kwriteconfig5 >/dev/null 2>&1; then
       kwriteconfig5 --file kdeglobals --group General --key ColorScheme "$COLOR_SCHEME_NAME"
       kwriteconfig5 --file kdeglobals --group Icons --key Theme "$ICON_THEME_NAME"
+      kwriteconfig5 --file kcminputrc --group Mouse --key cursorTheme "$CURSOR_THEME_NAME"
       kwriteconfig5 --file plasmarc --group Theme --key name "$PLASMA_STYLE_NAME"
     fi
     if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
@@ -315,6 +357,7 @@ PY
       if command -v kwriteconfig6 >/dev/null 2>&1; then
         kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$COLOR_SCHEME_NAME"
         kwriteconfig6 --file kdeglobals --group Icons --key Theme "$ICON_THEME_NAME"
+        kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme "$CURSOR_THEME_NAME"
         kwriteconfig6 --file plasmarc --group Theme --key name "$PLASMA_STYLE_NAME"
       fi
       command -v plasma-apply-colorscheme >/dev/null 2>&1 &&
@@ -327,15 +370,15 @@ PY
 fi
 
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
-  gtk-update-icon-cache -f -t "$ICON_DEST" >/dev/null 2>&1 || warn "Icon cache update skipped."
+  gtk-update-icon-cache -f -t "$ICON_DEST" >/dev/null 2>&1 || warn "IRIQODE icon cache update skipped."
 fi
 
-log "Installation complete: $THEME_NAME / $ICON_THEME_NAME"
+log "Installation complete: $THEME_NAME / $ICON_THEME_NAME / $CURSOR_THEME_NAME"
 warn "Restart GTK applications after installation."
 if [[ "$IS_GNOME" -eq 1 && "${XDG_SESSION_TYPE-}" == wayland ]]; then
   warn "Log out and back in to reload GNOME Shell on Wayland."
 elif [[ "$IS_GNOME" -eq 1 ]]; then
   warn "If the Shell does not refresh, press Alt+F2, type r, then Enter (X11 only)."
 fi
-if [[ "$IS_PLASMA" -eq 1 ]]; then warn "Log out and back in, or restart Plasma Shell, to reload desktop widgets."; fi
+if [[ "$IS_PLASMA" -eq 1 ]]; then warn "Log out and back in, or restart Plasma Shell, to reload desktop widgets and cursors."; fi
 warn "Application-specific appearance settings can still override system theme preferences."
