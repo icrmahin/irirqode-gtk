@@ -177,7 +177,7 @@ grep -Fq "Inherits=Adwaita,hicolor" "$ICON_STAGE/index.theme" || die "Icon fallb
 [[ -s "$ICON_STAGE/places/scalable/folder.svg" ]] || die "Default IRIQODE folder SVG missing."
 [[ -s "$ICON_STAGE/mimes/scalable/text-javascript.svg" ]] || die "IRIQODE MIME icons missing."
 [[ -s "$ICON_STAGE/apps/scalable/iriqode.png" ]] || die "IRIQODE application icon missing."
-[[ -s "$ICON_STAGE/apps/scalable" ]] || die "Full application icon catalogue missing."
+[[ -d "$ICON_STAGE/apps/scalable" ]] || die "Full application icon catalogue missing."
 [[ -s "$ICON_STAGE/COPYING-WhiteSur-icon-theme" ]] || die "WhiteSur icon license missing."
 
 log "Building the IRIQODE WhiteSur-style cursor theme."
