@@ -77,7 +77,12 @@ def merge_whitesur_base(white_sur_root: Path, output_root: Path) -> None:
                 shutil.copyfile(entry, destination)
 
     if skipped_links:
-        fail("WhiteSur contains unresolved icon aliases: " + ", ".join(skipped_links[:8]))
+        (output_root / "SKIPPED-UPSTREAM-ALIASES.txt").write_text(
+            "These dangling compatibility aliases were already unresolved in the pinned WhiteSur source tree.\n"
+            "The actual application/action/device/status icon catalogue is installed independently.\n\n"
+            + "\n".join(skipped_links) + "\n",
+            encoding="utf-8",
+        )
 
     index = index_source.read_text(encoding="utf-8")
     index = re.sub(r"(?m)^Name=.*$", "Name=IRIQODE", index, count=1)
@@ -103,7 +108,10 @@ def merge_whitesur_base(white_sur_root: Path, output_root: Path) -> None:
         fail(f"only {app_count} application icon assets were merged; full icon pack expected")
     if total_count < 5000:
         fail(f"only {total_count} icon assets were merged; full icon pack expected")
-    print(f"Merged WhiteSur base: {app_count} application icons, {copied_links} resolved aliases, {total_count} files.")
+    print(
+        f"Merged WhiteSur base: {app_count} application icons, {copied_links} resolved aliases, "
+        f"{len(skipped_links)} dangling upstream aliases skipped, {total_count} files."
+    )
 
 
 def main() -> None:
