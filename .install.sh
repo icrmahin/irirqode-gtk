@@ -147,8 +147,11 @@ else
   command -v node >/dev/null 2>&1 || die "Node.js is missing and this account cannot install packages without sudo/doas."
   command -v python3 >/dev/null 2>&1 || die "Python 3 is missing and this account cannot install packages without sudo/doas."
   log "No sudo/doas detected; using the existing Git, Node.js and Python installation."
-  node_major="$(node -p 'Number(process.versions.node.split(".")[0])')"
-  (( node_major >= 16 )) || die "Node.js 16 or newer is required; detected $(node --version)."
+  node_version="$(node -p 'process.versions.node')"
+  IFS=. read -r node_major node_minor _ <<< "$node_version"
+  if (( node_major < 16 || (node_major == 16 && node_minor < 7) )); then
+    die "Node.js 16.7 or newer is required; detected $(node --version)."
+  fi
 fi
 
 # Locate the GTK repository when run from a checkout. When piped from curl,
