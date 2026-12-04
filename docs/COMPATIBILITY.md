@@ -4,35 +4,31 @@
 
 GTK 3 and GTK 4 have separate stylesheets. GTK 3 imports its generated semantic colors before widget rules. GTK 4 colors are inlined at build time for compatibility with older GTK 4 versions.
 
-The installer puts the IRIQODE theme in both ~/.local/share/themes and ~/.themes, then updates GTK settings without deleting unrelated preferences. The application styles use a compact 10pt base and 4px/8px control padding.
-
 ## libadwaita
 
-libadwaita applications do not reliably follow the selected system GTK theme. The installer therefore provides a separate stylesheet in ~/.config/gtk-4.0/gtk.css that imports the generated IRIQODE compatibility file. It overrides libadwaita's documented CSS custom properties (accent, window, view, headerbar, sidebar, card, dialog and popover roles) and common widget states with IRIQODE colors.
-
-This is a GTK user-CSS override, not an official libadwaita theme API. Applications with custom CSS or hard-coded styles can still differ. Use --no-libadwaita-overrides to skip it. Flatpak apps receive user-level access to GTK 4 config, user themes and icons.
+libadwaita applications do not reliably follow the selected system GTK theme. IRIQODE installs a user CSS override for common color roles and controls. This is not an official libadwaita theme API; application-specific styles can still override it.
 
 ## GNOME Shell
 
-WhiteSur GTK is the reference for component coverage and version-aware Shell selectors. IRIQODE does not import WhiteSur's palette or replace GNOME's native layout.
+The Shell stylesheet is an independent St CSS theme. It uses a measured 4px spacing rhythm, shared control heights, aligned popup rows, consistent radii and a compact 32px top panel. Quick Settings tiles share equal minimum dimensions and consistent gaps; split controls align with the main tile. Calendar cells, notification actions, search results, dash and OSD controls use the same spacing and surface hierarchy.
 
-Each variant includes a dedicated gnome-shell/gnome-shell.css. The installer places it in ~/.themes/IRIQODE-Dark or ~/.themes/IRIQODE-Light, installs/enables the User Themes extension where available, and selects the corresponding Shell theme. On Wayland, log out and back in to reload the Shell stylesheet.
+Shell active states use dedicated monochrome tokens: light gray with dark foreground in dark mode, and dark gray with white foreground in light mode. GTK application controls retain the IRIQODE coral accent. GNOME's native layout remains responsible for actor placement and responsive behavior.
 
-The Shell uses compact 10pt typography, 6px Quick Settings spacing, and a 38px minimum quick-toggle height. Both GNOME 44's .quick-menu-toggle/.quick-toggle-arrow and GNOME 48+'s .quick-toggle-has-menu/.quick-toggle-menu-button split-control classes are styled. Shell active states use dedicated monochrome tokens: light gray with dark foreground in dark mode, and dark gray with white foreground in light mode. GTK application controls retain the IRIQODE coral accent. The installer does not modify GNOME's global accent preference.
+GNOME Shell themes require the User Themes extension. On Wayland, log out and back in after changing the Shell stylesheet.
 
 ## Icon coverage
 
-The IRIQODE icon theme is a complete desktop pack. It merges the pinned WhiteSur icon catalogue (applications, actions, devices, categories, emblems, places, MIME and status icons), then overlays IRIQODE's own folder and file/MIME artwork. The theme declares `Inherits=Adwaita,hicolor` as its final fallback. The pinned WhiteSur GPL-3.0 license and the original IRIQODE icon-artwork license are included in the installed icon directory.
+Application icons are generated as original IRIQODE geometric line-art SVGs on a shared 48px grid. They are not copied from WhiteSur, macOS or another third-party desktop icon pack. Common application desktop IDs have dedicated aliases; unknown applications inherit from Adwaita and hicolor.
+
+The existing IRIQODE folder and file/MIME SVG artwork is copied unchanged from the IRIQODE VS Code file-icon map. This build does not modify the VS Code extension, its product icons or its syntax palette.
 
 ## Cursor theme
 
-The installer packages the prebuilt Xcursor and scalable cursor assets from the pinned WhiteSur Cursors source as `IRIQODE-Cursors`. It activates the theme through GNOME's cursor-theme setting, GTK 3/4 settings, KDE's `kcminputrc`, and Xfce/MATE/Cinnamon settings where their schemas are available. The GPL-3.0 license accompanies the installed cursor theme.
+The installer packages a pinned Xcursor source as IRIQODE-Cursors and activates it through GNOME, GTK, KDE, XFCE, MATE and Cinnamon settings where available. The cursor assets remain a separate component from the application icon pack.
 
 ## KDE Plasma
 
-The installer adds the IRIQODE color scheme under ~/.local/share/color-schemes and a Plasma Style under ~/.local/share/plasma/desktoptheme. The Plasma Style has Plasma 5 metadata and Plasma 6 metadata, a colors file, and Breeze fallback geometry. Plasma 6 also receives a Global Theme package under ~/.local/share/plasma/look-and-feel.
-
-The installer applies the color scheme and Plasma Style directly. Plasma 6 additionally applies the IRIQODE Global Theme without the layout-reset option; the package contains no panel-layout template, so existing panels and widgets are retained. Qt controls continue to use the selected QStyle (normally Breeze), with IRIQODE colors supplied through the native Plasma color scheme; a custom Qt QStyle plugin is not included.
+The installer adds the IRIQODE color scheme and Plasma Style. Plasma 6 also receives a Global Theme package without resetting the panel layout. Qt controls continue to use the selected QStyle (normally Breeze); IRIQODE does not ship a QStyle plugin.
 
 ## Other desktops
 

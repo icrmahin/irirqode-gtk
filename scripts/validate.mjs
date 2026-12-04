@@ -73,6 +73,8 @@ for (const variant of ["dark","light"]) {
   assert.ok(shell.includes("color: rgb("), "GNOME Shell primary text must be emitted as a solid color");
   assert.ok(shell.includes("font-size: 10pt"), "GNOME Shell compact typography is missing");
   assert.ok(shell.includes("spacing-rows: 6px"), "GNOME Quick Settings compact grid spacing is missing");
+  assert.ok(shell.includes("height: 32px"), "GNOME panel alignment height is missing");
+  assert.ok(shell.includes("min-height: 40px"), "GNOME Quick Settings tile alignment is missing");
   assert.ok(!shell.includes("var(--accent)"), "GNOME Shell must not use the coral application accent token");
   if (variant === "dark") {
     assert.ok(shell.includes("rgb(232, 232, 232)"), "Dark Shell active accent must be monochrome light gray");
