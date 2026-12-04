@@ -37,4 +37,4 @@ jobs:
           test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/mimetypes/text-javascript.svg"
           test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/mimetypes/application-typescript.svg"
           test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/mimetypes/text-x-python.svg"
-          test -s "$RUNNER_TEMP/IRIQODE-icons/256x256/apps/irirqode.png"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/256x256/apps/iriqode.png"
