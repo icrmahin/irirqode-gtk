@@ -163,15 +163,19 @@ if [[ -z "$ROOT" ]]; then
   git clone --depth 1 --recurse-submodules --shallow-submodules "$GTK_REPO_URL" "$ROOT" >/dev/null
 fi
 
+GRAPHITE_SOURCE="$ROOT/vendor/Graphite-gtk-theme"
 if [[ -f "$ROOT/.gitmodules" && ( -d "$ROOT/.git" || -f "$ROOT/.git" ) ]]; then
-  git -C "$ROOT" submodule update --init --depth 1 >/dev/null 2>&1 || true
+  git -C "$ROOT" submodule update --init --depth 1 >/dev/null 2>&1 || warn "Submodule update failed; checking the pinned fallback source."
 fi
-if [[ ! -f "$ROOT/vendor/Graphite-gtk-theme/src/sass/_colors.scss" ]]; then
-  log "Fetching the pinned Graphite GTK foundation."
-  rm -rf "$ROOT/vendor/Graphite-gtk-theme"
-  fetch_pinned_repo "$GRAPHITE_GTK_REPO_URL" "$GRAPHITE_GTK_COMMIT" "$ROOT/vendor/Graphite-gtk-theme"
+GRAPHITE_REVISION="$(git -C "$GRAPHITE_SOURCE" rev-parse HEAD 2>/dev/null || true)"
+if [[ "$GRAPHITE_REVISION" != "$GRAPHITE_GTK_COMMIT" ]]; then
+  log "Fetching the exact pinned Graphite GTK foundation."
+  rm -rf "$GRAPHITE_SOURCE"
+  fetch_pinned_repo "$GRAPHITE_GTK_REPO_URL" "$GRAPHITE_GTK_COMMIT" "$GRAPHITE_SOURCE"
 fi
-[[ -f "$ROOT/vendor/Graphite-gtk-theme/src/sass/_colors.scss" ]] || die "Pinned Graphite GTK source is unavailable."
+GRAPHITE_REVISION="$(git -C "$GRAPHITE_SOURCE" rev-parse HEAD 2>/dev/null || true)"
+[[ "$GRAPHITE_REVISION" == "$GRAPHITE_GTK_COMMIT" ]] || die "Pinned Graphite GTK source is unavailable or has the wrong revision."
+[[ -f "$GRAPHITE_SOURCE/src/sass/_colors.scss" ]] || die "Graphite GTK Sass sources are incomplete."
 command -v sassc >/dev/null 2>&1 || die "SassC is required to compile the GTK theme."
 
 log "Building GTK, GNOME Shell and KDE theme variants."

@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const GRAPHITE_ROOT = resolve("vendor", "Graphite-gtk-theme");
+const GRAPHITE_COMMIT = "364173f47407164948788e4abb5e2eb46600f71a";
 
 function sassColorTokens(colors) {
   const map = [
@@ -95,6 +96,10 @@ async function compileVariant(gtkMajor, variant, colors, outputPath) {
 }
 
 export async function buildGraphiteGtk(variant, tokens, dirRoot) {
+  const revision = spawnSync("git", ["rev-parse", "HEAD"], { cwd: GRAPHITE_ROOT, encoding: "utf8" });
+  if (revision.status !== 0 || revision.stdout.trim() !== GRAPHITE_COMMIT) {
+    throw new Error("Graphite GTK source must be checked out at pinned commit " + GRAPHITE_COMMIT + ".");
+  }
   const sassDir = resolve(GRAPHITE_ROOT, "src", "sass");
   const tweakSource = resolve(sassDir, "_tweaks.scss");
   const tweakTemp = resolve(sassDir, "_tweaks-temp.scss");

@@ -67,6 +67,15 @@ jobs:
           test -s "$RUNNER_TEMP/IRIQODE-icons/mimes/scalable/text-javascript.svg"
           ! grep -R -i -n "whitesur\|macos" "$RUNNER_TEMP/IRIQODE-icons/apps"
 
+      - name: Smoke-test the documented installer
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/icrmahin/irirqode-gtk/main/.install.sh | bash -s -- --no-activate --no-libadwaita-overrides
+          test -s "$HOME/.local/share/themes/IRIQODE-dark/gtk-3.0/gtk.css"
+          test -s "$HOME/.local/share/themes/IRIQODE-dark/gtk-4.0/gtk.css"
+          test -s "$HOME/.local/share/themes/IRIQODE-dark/gtk-4.0/assets/scale-horz-marks-after-slider.png"
+          test -s "$HOME/.local/share/icons/IRIQODE/apps/scalable/org.gnome.Settings.svg"
+          test -s "$HOME/.local/share/icons/IRIQODE-Cursors/cursors/default"
+
       - name: Build the IRIQODE cursor theme
         run: |
           python3 scripts/build-cursor-theme.py "$RUNNER_TEMP/whitesur-cursors" "$RUNNER_TEMP/IRIQODE-cursors"
