@@ -96,8 +96,31 @@ def main() -> None:
     copy_alias(theme.get("folder", ""), places / "inode-directory.svg")
     copy_alias(theme.get("folderExpanded", ""), places / "inode-directory-open.svg")
     copy_alias(theme.get("rootFolder", ""), places / "user-home.svg")
+    copy_alias(theme.get("folder", ""), places / "folder-symbolic.svg")
+    copy_alias(theme.get("folderExpanded", ""), places / "folder-open-symbolic.svg")
+    copy_alias(theme.get("rootFolder", ""), places / "user-home-symbolic.svg")
 
-    for folder_name, definition_id in theme.get("folderNames", {}).items():
+    folder_map = theme.get("folderNames", {})
+    folder_name_by_key = {name.lower(): icon_id for name, icon_id in folder_map.items()}
+    standard_folders = {
+        "folder-desktop": "folder",
+        "folder-documents": "docs",
+        "folder-download": "assets",
+        "folder-music": "assets",
+        "folder-pictures": "images",
+        "folder-videos": "images",
+        "folder-publicshare": "public",
+        "folder-templates": "components",
+        "folder-remote": "server",
+        "folder-recent": "folder",
+        "folder-saved-search": "folder",
+    }
+    for alias, folder_key in standard_folders.items():
+        definition_id = theme.get("folder", "") if folder_key == "folder" else folder_name_by_key.get(folder_key)
+        if definition_id:
+            copy_alias(definition_id, places / f"{alias}.svg")
+
+    for folder_name, definition_id in folder_map.items():
         slug = safe_icon_name(folder_name)
         if copy_alias(definition_id, places / f"folder-{slug}.svg", folder_seen):
             folder_aliases += 1
