@@ -34,5 +34,7 @@ jobs:
           python3 scripts/build-icon-theme.py "$RUNNER_TEMP/iriqode-vscode" "$RUNNER_TEMP/IRIQODE-icons"
           test -s "$RUNNER_TEMP/IRIQODE-icons/index.theme"
           test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/places/folder.svg"
-          test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/mimetypes/application-javascript.svg"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/mimetypes/text-javascript.svg"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/mimetypes/application-typescript.svg"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/mimetypes/text-x-python.svg"
           test -s "$RUNNER_TEMP/IRIQODE-icons/256x256/apps/irirqode.png"
