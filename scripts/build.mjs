@@ -16,4 +16,11 @@ for (const variant of ["dark", "light"]) {
     await writeFile(resolve(dir, "gtk.css"), await readFile(resolve("templates", "gtk" + gtk + ".css.tpl"), "utf8"));
   }
 }
+  await writeFile(resolve("dist", "IRIQODE-" + variant, "index.theme"), `[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=IRIQODE-${variant}
+Comment=IRIQODE neutral spectral GTK theme
+Encoding=UTF-8
+`);
+}
 console.log("Built GTK 3 and GTK 4 dark/light variants in dist/.");
