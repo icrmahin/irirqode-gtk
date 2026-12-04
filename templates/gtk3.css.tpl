@@ -1,3 +1,5 @@
+@import url("colors.css");
+
 /* IRIQODE GTK 3 theme.
  * Keep foregrounds opaque; GTK 3's color parser differs from browser CSS.
  */
