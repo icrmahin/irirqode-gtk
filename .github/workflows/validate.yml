@@ -13,12 +13,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
-          cache: npm
+          node-version: 26
       - name: Check installer shell syntax
         run: bash -n .install.sh
       - name: Check installer help
         run: bash .install.sh --help
+      - name: Check icon builder syntax
+        run: python3 -m py_compile scripts/build-icon-theme.py
       - name: Build GTK variants
         run: npm run build
       - name: Validate generated output
