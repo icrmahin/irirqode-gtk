@@ -20,7 +20,7 @@ Each variant includes a dedicated gnome-shell/gnome-shell.css. The installer pla
 
 The installer adds the IRIQODE color scheme under ~/.local/share/color-schemes and a Plasma Style under ~/.local/share/plasma/desktoptheme. The Plasma Style has Plasma 5 metadata and Plasma 6 metadata, a colors file, and Breeze fallback geometry. Plasma 6 also receives a Global Theme package under ~/.local/share/plasma/look-and-feel.
 
-The installer applies the color scheme and Plasma Style directly. It does not apply a desktop layout preset or modify panels/widgets. Qt controls continue to use the selected QStyle (normally Breeze), with IRIQODE colors supplied through the native Plasma color scheme; a custom Qt QStyle plugin is not included.
+The installer applies the color scheme and Plasma Style directly. Plasma 6 additionally applies the IRIQODE Global Theme without the layout-reset option; the package contains no panel-layout template, so existing panels and widgets are retained. Qt controls continue to use the selected QStyle (normally Breeze), with IRIQODE colors supplied through the native Plasma color scheme; a custom Qt QStyle plugin is not included.
 
 ## Other desktops
 
