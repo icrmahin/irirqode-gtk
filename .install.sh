@@ -2,6 +2,8 @@
 set -Eeuo pipefail
 
 GTK_REPO_URL="https://github.com/icrmahin/irirqode-gtk.git"
+GRAPHITE_GTK_REPO_URL="https://github.com/vinceliuice/Graphite-gtk-theme.git"
+GRAPHITE_GTK_COMMIT="364173f47407164948788e4abb5e2eb46600f71a"
 IRIQODE_REPO_URL="https://github.com/icrmahin/IRIQODE.git"
 WHITE_SUR_CURSOR_REPO_URL="https://github.com/vinceliuice/WhiteSur-cursors.git"
 WHITE_SUR_CURSOR_COMMIT="e190baf618ed95ee217d2fd45589bd309b37672b"
@@ -87,7 +89,7 @@ install_dependencies(){
         curl -fsSL https://deb.nodesource.com/setup_22.x -o "$TMP_ROOT/node-setup.sh"
         run_root bash "$TMP_ROOT/node-setup.sh"
       fi
-      packages=(git curl ca-certificates python3 libgtk-3-0 libgtk-4-1 libglib2.0-bin gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2-common)
+      packages=(git curl ca-certificates python3 libgtk-3-0 libgtk-4-1 libglib2.0-bin gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2-common sassc)
       (( need_node == 0 )) || packages+=(nodejs)
       [[ "$IS_GNOME" -eq 0 ]] || packages+=(gnome-shell-extension-user-theme)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
@@ -99,14 +101,14 @@ install_dependencies(){
         curl -fsSL https://rpm.nodesource.com/setup_22.x -o "$TMP_ROOT/node-setup.sh"
         run_root bash "$TMP_ROOT/node-setup.sh"
       fi
-      packages=(git curl ca-certificates python3 gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2)
+      packages=(git curl ca-certificates python3 gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2 sassc)
       (( need_node == 0 )) || packages+=(nodejs)
       [[ "$IS_GNOME" -eq 0 ]] || packages+=(gnome-shell-extension-user-theme)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
       run_root dnf install -y "${packages[@]}"
       ;;
     *arch*|*manjaro*|*endeavouros*)
-      packages=(git curl ca-certificates python gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg)
+      packages=(git curl ca-certificates python gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg sassc)
       (( need_node == 0 )) || packages+=(nodejs)
       [[ "$IS_GNOME" -eq 0 ]] || packages+=(gnome-shell-extensions)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
@@ -114,14 +116,14 @@ install_dependencies(){
       ;;
     *opensuse*|*suse*)
       run_root zypper --non-interactive refresh
-      packages=(git curl ca-certificates python3 gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg-2-2)
+      packages=(git curl ca-certificates python3 gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg-2-2 sassc)
       (( need_node == 0 )) || packages+=(nodejs)
       [[ "$IS_GNOME" -eq 0 ]] || packages+=(gnome-shell-extension-user-theme)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
       run_root zypper --non-interactive install --no-recommends "${packages[@]}"
       ;;
     *alpine*)
-      packages=(git curl ca-certificates python3 gtk+3.0 gtk4.0 glib gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg)
+      packages=(git curl ca-certificates python3 gtk+3.0 gtk4.0 glib gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg sassc)
       (( need_node == 0 )) || packages+=(nodejs)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
       run_root apk add --no-cache "${packages[@]}"
@@ -132,6 +134,7 @@ install_dependencies(){
   command -v git >/dev/null 2>&1 || die "Git is required."
   command -v node >/dev/null 2>&1 || die "Node.js is required."
   command -v python3 >/dev/null 2>&1 || die "Python 3 is required."
+  command -v sassc >/dev/null 2>&1 || die "SassC is required to compile the pinned Graphite GTK theme."
   node_major="$(node -p 'Number(process.versions.node.split(".")[0])')"
   py="$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
   IFS=. read -r py_major py_minor <<< "$py"
@@ -144,6 +147,7 @@ else
   command -v git >/dev/null 2>&1 || die "Git missing; install Git or enable sudo."
   command -v node >/dev/null 2>&1 || die "Node missing; install Node.js 18+ or enable sudo."
   command -v python3 >/dev/null 2>&1 || die "Python missing; install Python 3.9+ or enable sudo."
+  command -v sassc >/dev/null 2>&1 || die "SassC missing; install sassc before running without sudo."
   node_major="$(node -p 'Number(process.versions.node.split(".")[0])')"
   py="$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
   IFS=. read -r py_major py_minor <<< "$py"
@@ -156,8 +160,19 @@ if [[ -f "$PWD/tokens/dark.json" && -f "$PWD/scripts/build.mjs" ]]; then ROOT="$
 if [[ -z "$ROOT" ]]; then
   ROOT="$TMP_ROOT/irirqode-gtk"
   log "Fetching IRIQODE Linux theme source."
-  git clone --depth 1 "$GTK_REPO_URL" "$ROOT" >/dev/null
+  git clone --depth 1 --recurse-submodules --shallow-submodules "$GTK_REPO_URL" "$ROOT" >/dev/null
 fi
+
+if [[ -f "$ROOT/.gitmodules" && ( -d "$ROOT/.git" || -f "$ROOT/.git" ) ]]; then
+  git -C "$ROOT" submodule update --init --depth 1 >/dev/null 2>&1 || true
+fi
+if [[ ! -f "$ROOT/vendor/Graphite-gtk-theme/src/sass/_colors.scss" ]]; then
+  log "Fetching the pinned Graphite GTK foundation."
+  rm -rf "$ROOT/vendor/Graphite-gtk-theme"
+  fetch_pinned_repo "$GRAPHITE_GTK_REPO_URL" "$GRAPHITE_GTK_COMMIT" "$ROOT/vendor/Graphite-gtk-theme"
+fi
+[[ -f "$ROOT/vendor/Graphite-gtk-theme/src/sass/_colors.scss" ]] || die "Pinned Graphite GTK source is unavailable."
+command -v sassc >/dev/null 2>&1 || die "SassC is required to compile the GTK theme."
 
 log "Building GTK, GNOME Shell and KDE theme variants."
 (cd "$ROOT" && node scripts/build.mjs && node scripts/validate.mjs)

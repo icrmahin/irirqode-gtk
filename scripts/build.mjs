@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { buildGraphiteGtk } from "./build-graphite-gtk.mjs";
 
 const spectral = JSON.parse(await readFile(resolve("tokens", "spectral.json"), "utf8")).colors;
 
@@ -112,29 +113,8 @@ for (const variant of ["dark", "light"]) {
   const tokens = JSON.parse(await readFile(resolve("tokens", variant + ".json"), "utf8"));
   const dirRoot = resolve("dist", "IRIQODE-" + variant);
 
-  // GTK 3 and GTK 4 application theme layers.
-  for (const gtk of ["3", "4"]) {
-    const dir = resolve(dirRoot, "gtk-" + gtk + ".0");
-    await mkdir(dir, { recursive: true });
-    const template = await readFile(resolve("templates", "gtk" + gtk + ".css.tpl"), "utf8");
-    if (gtk === "3") {
-      const definitions = Object.entries(tokens.colors)
-        .map(([key, value]) => `@define-color ${key} ${value};`)
-        .join("\n");
-      await writeFile(resolve(dir, "colors.css"),
-        `/* Generated from tokens/${variant}.json. Do not edit. */\n${definitions}\n`);
-      await writeFile(resolve(dir, "gtk.css"), template);
-    } else {
-      const stylesheet = template.replace(/var\(--([a-zA-Z0-9_-]+)\)/g, (match, key) => {
-        if (!tokens.colors[key]) throw new Error(`Missing GTK 4 color token: ${key}`);
-        return tokens.colors[key];
-      });
-      if (stylesheet.includes("var(--")) throw new Error("Unresolved GTK 4 CSS token.");
-      await writeFile(resolve(dir, "colors.css"),
-        `/* GTK 4 colors are inlined in gtk.css from tokens/${variant}.json. */\n`);
-      await writeFile(resolve(dir, "gtk.css"), stylesheet);
-    }
-  }
+  // Compile pinned Graphite GTK 3/4, then layer IRIQODE semantic tokens.
+  await buildGraphiteGtk(variant, tokens, dirRoot);
 
   // GTK user stylesheet for applications built on libadwaita.
   const adwTemplate = await readFile(resolve("templates", "libadwaita-compat.css.tpl"), "utf8");

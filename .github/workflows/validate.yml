@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -20,6 +22,11 @@ jobs:
           bash -n .install.sh
           bash .install.sh --help
           python3 -m py_compile scripts/build-icon-theme.py scripts/build-cursor-theme.py
+
+      - name: Install Graphite Sass compiler
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y sassc
 
       - name: Build and validate GTK, GNOME Shell and KDE themes
         run: |

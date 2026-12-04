@@ -12,11 +12,12 @@ For the light palette:
 
     curl -fsSL https://raw.githubusercontent.com/icrmahin/irirqode-gtk/main/.install.sh | bash -s -- light
 
-The installer detects Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE and Alpine. It installs build dependencies, builds both variants, generates the original IRIQODE application icon set, preserves the existing IRIQODE folder/file artwork, then activates the detected desktop's appearance settings.
+The installer detects Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE and Alpine. It installs build dependencies, compiles both variants from the pinned Graphite GTK Sass foundation with IRIQODE semantic colors and compact sizing, generates the original IRIQODE application icon set, preserves the existing IRIQODE folder/file artwork, then activates the detected desktop's appearance settings.
 
 ## Included components
 
-- GTK 3 and GTK 4 application themes.
+- Complete Graphite-based GTK 3 and GTK 4 widget stylesheets, compiled from the pinned Graphite source and layered with IRIQODE semantic colors, compact sizing and component overrides.
+- Graphite GTK control assets and its upstream license are bundled with the generated theme.
 - GTK 4 user CSS overrides for common libadwaita colors and controls.
 - GNOME Shell theme with a consistent spacing, sizing and alignment system for the top panel, Quick Settings, menus, notifications, overview and OSD.
 - Original IRIQODE application icons: geometric line-art SVGs, no copied macOS/WhiteSur application artwork and no rounded-square app tiles.
@@ -69,7 +70,7 @@ See docs/COMPATIBILITY.md.
 
 ## Development
 
-Requires Node.js 18+ and Python 3.9+.
+Requires Node.js 18+, Python 3.9+ and SassC (`sassc`). The Graphite GTK source is pinned as a Git submodule and compiled during the build.
 
     node scripts/build.mjs
     node scripts/validate.mjs

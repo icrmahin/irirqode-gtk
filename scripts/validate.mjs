@@ -40,6 +40,18 @@ for (const variant of ["dark","light"]) {
   assert.ok(contrast(tokens.colors.accent_text,tokens.colors.accent_hover) >= 4.5, variant+": accent hover foreground is not readable");
 
   const root = resolve("dist","IRIQODE-"+variant);
+  const graphiteLicense=resolve(root,"Graphite-LICENSE.txt");
+  await access(graphiteLicense);
+  const graphiteLicenseText=await readFile(graphiteLicense,"utf8");
+  assert.ok(graphiteLicenseText.includes("GNU GENERAL PUBLIC LICENSE"), "Graphite license attribution is missing");
+  for (const gtk of ["3","4"]) {
+    const gtkRoot=resolve(root,"gtk-"+gtk+".0");
+    const css=await readFile(resolve(gtkRoot,"gtk.css"),"utf8");
+    assert.ok(css.length > 20000, "GTK "+gtk+" output must include the complete Graphite component implementation");
+    assert.ok(css.includes("checkbutton") && css.includes("scrollbar"), "GTK "+gtk+" Graphite widget coverage is missing");
+    await access(resolve(gtkRoot,"assets","scale-horz-marks-after-slider.png"));
+    await access(resolve(gtkRoot,"assets","scale-horz-marks-after-slider-dark.png"));
+  }
   const adwPath=resolve(root,"gtk-4.0","iriqode-compat.css");
   await access(adwPath);
   const adw=await readFile(adwPath,"utf8");

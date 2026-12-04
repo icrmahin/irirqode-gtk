@@ -2,7 +2,7 @@
 
 ## GTK 3 and GTK 4
 
-GTK 3 and GTK 4 have separate stylesheets. GTK 3 imports its generated semantic colors before widget rules. GTK 4 colors are inlined at build time for compatibility with older GTK 4 versions.
+GTK 3 and GTK 4 are compiled from the repository-pinned Graphite GTK Sass source. Graphite supplies the complete widget-state, control, list, input, menu and application-selector coverage; IRIQODE then overrides its semantic color roles and compact component dimensions. The generated package includes Graphite control assets and the upstream license. GTK 3 imports IRIQODE semantic colors before its rules. GTK 4 colors are inlined at build time for compatibility with older GTK 4 versions. The builder requires SassC and an initialized Graphite submodule.
 
 ## libadwaita
 
