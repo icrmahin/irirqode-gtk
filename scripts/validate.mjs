@@ -82,7 +82,7 @@ for (const variant of ["dark","light"]) {
   const styleMeta=JSON.parse(await readFile(resolve(styleRoot,"metadata.json"),"utf8"));
   assert.equal(styleMeta["KPlugin"]?.Id,styleId,"KDE Plasma Style ID must match its directory");
   assert.equal(styleMeta["X-Plasma-API"],"6.0","KDE Plasma Style must target Plasma 6");
-  assert.ok((await readFile(resolve(styleRoot,"plasmarc"),"utf8")).includes("FallbackTheme=breeze"),"KDE Plasma Style must use Breeze fallback geometry");
+  assert.ok((await readFile(resolve(styleRoot,"plasmarc"),"utf8")).includes("FallbackTheme=default"),"KDE Plasma Style must use Breeze fallback geometry");
   assert.ok((await readFile(resolve(styleRoot,"colors"),"utf8")).includes("[Colors:Window]"),"KDE Plasma Style colors file missing");
 
   const globalId=variant==="dark"?"com.icrmahin.iriqode.dark":"com.icrmahin.iriqode.light";
