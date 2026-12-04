@@ -66,11 +66,13 @@ for (const variant of ["dark","light"]) {
   await access(shellPath);
   const shell=await readFile(shellPath,"utf8");
   assertBalancedCss(shell, "GNOME Shell "+variant);
-  for (const selector of ["#panel",".popup-menu-content",".quick-settings","#overview",".search-entry","#dash",".notification-banner"]) {
+  for (const selector of ["#panel",".popup-menu-content",".quick-settings",".quick-settings-grid",".quick-toggle-has-menu .quick-toggle-menu-button",".quick-menu-toggle .quick-toggle-arrow","#overview",".search-entry","#dash",".notification-banner"]) {
     assert.ok(shell.includes(selector), "GNOME Shell theme missing selector "+selector);
   }
   assert.ok(!shell.includes("var(--"), "GNOME Shell output contains unresolved CSS variables");
   assert.ok(shell.includes("color: rgb("), "GNOME Shell primary text must be emitted as a solid color");
+  assert.ok(shell.includes("font-size: 10pt"), "GNOME Shell compact typography is missing");
+  assert.ok(shell.includes("spacing-rows: 6px"), "GNOME Quick Settings compact grid spacing is missing");
 
   const metadata=await readFile(resolve(root,"index.theme"),"utf8");
   assert.ok(metadata.includes("GtkTheme=IRIQODE-"+variant), "GTK theme metadata missing");
