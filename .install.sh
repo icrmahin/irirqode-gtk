@@ -73,44 +73,58 @@ fetch_pinned_repo(){
 
 install_dependencies(){
   log "Detected $DISTRO_LABEL; installing build and GTK dependencies."
+  local need_node=1 node_major=0 arch
+  if command -v node >/dev/null 2>&1; then
+    node_major="$(node -p 'Number(process.versions.node.split(".")[0])')"
+    if (( node_major >= 18 )); then need_node=0; fi
+  fi
+  (( need_node == 0 )) && log "Keeping existing Node.js $(node --version)."
+
   case "$DISTRO_ID $DISTRO_LIKE" in
     *debian*|*ubuntu*)
       run_root apt-get update
       run_root apt-get install -y --no-install-recommends curl ca-certificates gnupg
       arch="$(dpkg --print-architecture)"
-      if [[ "$arch" == amd64 || "$arch" == arm64 ]]; then
+      if (( need_node == 1 )) && [[ "$arch" == amd64 || "$arch" == arm64 ]]; then
         curl -fsSL https://deb.nodesource.com/setup_22.x -o "$TMP_ROOT/node-setup.sh"
         run_root bash "$TMP_ROOT/node-setup.sh"
       fi
-      packages=(git curl ca-certificates python3 nodejs libgtk-3-0 libgtk-4-1 libglib2.0-bin gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2-common)
+      packages=(git curl ca-certificates python3 libgtk-3-0 libgtk-4-1 libglib2.0-bin gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2-common)
+      (( need_node == 0 )) || packages+=(nodejs)
       [[ "$IS_GNOME" -eq 0 ]] || packages+=(gnome-shell-extension-user-theme)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
       run_root apt-get install -y --no-install-recommends "${packages[@]}"
       ;;
     *fedora*|*rhel*|*centos*|*rocky*|*alma*)
       run_root dnf install -y curl ca-certificates
-      curl -fsSL https://rpm.nodesource.com/setup_22.x -o "$TMP_ROOT/node-setup.sh"
-      run_root bash "$TMP_ROOT/node-setup.sh"
-      packages=(git curl ca-certificates python3 nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2)
+      if (( need_node == 1 )); then
+        curl -fsSL https://rpm.nodesource.com/setup_22.x -o "$TMP_ROOT/node-setup.sh"
+        run_root bash "$TMP_ROOT/node-setup.sh"
+      fi
+      packages=(git curl ca-certificates python3 gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2)
+      (( need_node == 0 )) || packages+=(nodejs)
       [[ "$IS_GNOME" -eq 0 ]] || packages+=(gnome-shell-extension-user-theme)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
       run_root dnf install -y "${packages[@]}"
       ;;
     *arch*|*manjaro*|*endeavouros*)
-      packages=(git curl ca-certificates python nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg)
+      packages=(git curl ca-certificates python gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg)
+      (( need_node == 0 )) || packages+=(nodejs)
       [[ "$IS_GNOME" -eq 0 ]] || packages+=(gnome-shell-extensions)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
       run_root pacman -S --needed --noconfirm "${packages[@]}"
       ;;
     *opensuse*|*suse*)
       run_root zypper --non-interactive refresh
-      packages=(git curl ca-certificates python3 nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg-2-2)
+      packages=(git curl ca-certificates python3 gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg-2-2)
+      (( need_node == 0 )) || packages+=(nodejs)
       [[ "$IS_GNOME" -eq 0 ]] || packages+=(gnome-shell-extension-user-theme)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
       run_root zypper --non-interactive install --no-recommends "${packages[@]}"
       ;;
     *alpine*)
-      packages=(git curl ca-certificates python3 nodejs gtk+3.0 gtk4.0 glib gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg)
+      packages=(git curl ca-certificates python3 gtk+3.0 gtk4.0 glib gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg)
+      (( need_node == 0 )) || packages+=(nodejs)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
       run_root apk add --no-cache "${packages[@]}"
       ;;
@@ -132,6 +146,11 @@ else
   command -v git >/dev/null 2>&1 || die "Git missing; install Git or enable sudo."
   command -v node >/dev/null 2>&1 || die "Node missing; install Node.js 18+ or enable sudo."
   command -v python3 >/dev/null 2>&1 || die "Python missing; install Python 3.9+ or enable sudo."
+  node_major="$(node -p 'Number(process.versions.node.split(".")[0])')"
+  py="$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
+  IFS=. read -r py_major py_minor <<< "$py"
+  (( node_major >= 18 )) || die "Node.js 18 or newer required."
+  (( py_major > 3 || (py_major == 3 && py_minor >= 9) )) || die "Python 3.9 or newer required."
 fi
 
 ROOT=""
