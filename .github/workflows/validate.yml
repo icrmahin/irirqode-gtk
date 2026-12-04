@@ -14,17 +14,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check installer syntax and help
+
+      - name: Validate installer and builder syntax
         run: |
           bash -n .install.sh
           bash .install.sh --help
-      - name: Check icon builder
-        run: python3 -m py_compile scripts/build-icon-theme.py
-      - name: Build and validate desktop themes
+          python3 -m py_compile scripts/build-icon-theme.py scripts/build-cursor-theme.py
+
+      - name: Build and validate GTK, GNOME Shell and KDE themes
         run: |
           npm run build
           npm run validate
-      - name: Prepare IRIQODE icon assets
+
+      - name: Prepare IRIQODE source icons
         run: |
           git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/icrmahin/IRIQODE.git "$RUNNER_TEMP/iriqode"
           cd "$RUNNER_TEMP/iriqode"
@@ -37,13 +39,44 @@ jobs:
             echo "Legacy product filenames found in generated IRIQODE assets."
             exit 1
           fi
-          cd "$GITHUB_WORKSPACE"
-          python3 scripts/build-icon-theme.py "$RUNNER_TEMP/iriqode" "$RUNNER_TEMP/IRIQODE-icons"
+
+      - name: Fetch pinned full icon and cursor sources
+        run: |
+          git init "$RUNNER_TEMP/whitesur-icons"
+          git -C "$RUNNER_TEMP/whitesur-icons" remote add origin https://github.com/vinceliuice/WhiteSur-icon-theme.git
+          git -C "$RUNNER_TEMP/whitesur-icons" fetch --quiet --depth 1 origin 73d8040da51a9ed74e47c7366e7e9ff437601a5c
+          git -C "$RUNNER_TEMP/whitesur-icons" checkout --quiet --detach FETCH_HEAD
+
+          git init "$RUNNER_TEMP/whitesur-cursors"
+          git -C "$RUNNER_TEMP/whitesur-cursors" remote add origin https://github.com/vinceliuice/WhiteSur-cursors.git
+          git -C "$RUNNER_TEMP/whitesur-cursors" fetch --quiet --depth 1 origin e190baf618ed95ee217d2fd45589bd309b37672b
+          git -C "$RUNNER_TEMP/whitesur-cursors" checkout --quiet --detach FETCH_HEAD
+
+      - name: Build the full IRIQODE icon theme
+        run: |
+          python3 scripts/build-icon-theme.py "$RUNNER_TEMP/iriqode" "$RUNNER_TEMP/IRIQODE-icons" "$RUNNER_TEMP/whitesur-icons"
           test -s "$RUNNER_TEMP/IRIQODE-icons/index.theme"
+          grep -Fq "Name=IRIQODE" "$RUNNER_TEMP/IRIQODE-icons/index.theme"
           grep -Fq "Inherits=Adwaita,hicolor" "$RUNNER_TEMP/IRIQODE-icons/index.theme"
-          test ! -d "$RUNNER_TEMP/IRIQODE-icons/source"
-          test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/places/folder.svg"
-          test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/places/folder-documents.svg"
-          test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/mimetypes/text-javascript.svg"
-          test -s "$RUNNER_TEMP/IRIQODE-icons/256x256/apps/iriqode.png"
-          test -s "$RUNNER_TEMP/IRIQODE-icons/THIRD-PARTY-LICENSE-ICONS.txt"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/apps/scalable/firefox.svg"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/apps/scalable/iriqode.png"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/places/scalable/folder.svg"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/places/scalable/folder-documents.svg"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/mimes/scalable/text-javascript.svg"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/COPYING-WhiteSur-icon-theme"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/THIRD-PARTY-LICENSE-IRIQODE-ICONS.txt"
+          app_icon_count="$(find "$RUNNER_TEMP/IRIQODE-icons/apps" -type f | wc -l)"
+          test "$app_icon_count" -gt 500
+          echo "Application icon assets: $app_icon_count"
+
+      - name: Build the IRIQODE cursor theme
+        run: |
+          python3 scripts/build-cursor-theme.py "$RUNNER_TEMP/whitesur-cursors" "$RUNNER_TEMP/IRIQODE-cursors"
+          test -s "$RUNNER_TEMP/IRIQODE-cursors/index.theme"
+          grep -Fq "Name=IRIQODE-Cursors" "$RUNNER_TEMP/IRIQODE-cursors/index.theme"
+          test -s "$RUNNER_TEMP/IRIQODE-cursors/cursors/default"
+          test -s "$RUNNER_TEMP/IRIQODE-cursors/cursors/pointer"
+          test -s "$RUNNER_TEMP/IRIQODE-cursors/COPYING-WhiteSur-cursors"
+          cursor_count="$(find "$RUNNER_TEMP/IRIQODE-cursors/cursors" -type f | wc -l)"
+          test "$cursor_count" -gt 40
+          echo "Cursor aliases: $cursor_count"
