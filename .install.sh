@@ -47,6 +47,10 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 DISTRO_ID="${ID:-unknown}"
 DISTRO_LIKE="${ID_LIKE:-}"
 DISTRO_LABEL="${PRETTY_NAME:-$DISTRO_ID}"
+if [[ -e /run/ostree-booted ]]; then
+  die "This system is an ostree/immutable deployment. Install the dependencies using the host's layering workflow, then rerun the installer."
+fi
+
 DESKTOP="${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-unknown}}"
 DESKTOP_LOWER="$(printf '%s' "$DESKTOP" | tr '[:upper:]' '[:lower:]')"
 
@@ -121,8 +125,9 @@ install_dependencies() {
       ;;
     *alpine*)
       command -v apk >/dev/null 2>&1 || die "apk was not found."
-      local packages=(git curl ca-certificates tar python3 nodejs gtk+3.0 gtk4.0 glib gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme librsvg)
-      run_root apk add --no-cache "${packages[@]}"
+      local packages=(git curl ca-certificates tar python3 nodejs gtk+3.0 gtk4.0 glib gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg)
+      if [[ "$DESKTOP_LOWER" == *xfce* ]]; then packages+=(xfconf); fi
+      run_root apk add --no-cache "\${packages[@]}"
       ;;
     *)
       die "Unsupported distribution: $DISTRO_LABEL. Supported families: Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE and Alpine."
@@ -282,10 +287,9 @@ PY
 
 PREFER_DARK="true"
 [[ "$VARIANT" == "light" ]] && PREFER_DARK="false"
-update_gtk_settings "$CONFIG_HOME/gtk-3.0/settings.ini" "$THEME_NAME" "$ICON_THEME_NAME" "$PREFER_DARK"
-update_gtk_settings "$CONFIG_HOME/gtk-4.0/settings.ini" "$THEME_NAME" "$ICON_THEME_NAME" "$PREFER_DARK"
-
 if [[ "$ACTIVATE" -eq 1 ]]; then
+  update_gtk_settings "$CONFIG_HOME/gtk-3.0/settings.ini" "$THEME_NAME" "$ICON_THEME_NAME" "$PREFER_DARK"
+  update_gtk_settings "$CONFIG_HOME/gtk-4.0/settings.ini" "$THEME_NAME" "$ICON_THEME_NAME" "$PREFER_DARK"
   set_gsetting() {
     local schema="$1" key="$2" value="$3"
     if command -v gsettings >/dev/null 2>&1 &&
