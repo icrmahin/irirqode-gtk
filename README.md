@@ -1,6 +1,6 @@
 # IRIQODE GTK
 
-A cross-desktop GTK theme built from the IRIQODE 0.3.0 visual system, with the original IRIQODE folder artwork and app icon adapted into a Linux icon theme.
+A GTK 3/4 and GNOME Shell theme built from the IRIQODE 0.3.0 visual system, with the original IRIQODE folder artwork and app icon adapted into a Linux icon theme.
 
 ## One-command install
 
@@ -29,7 +29,8 @@ The script uses administrator privileges only for package installation. Theme fi
 
 ## What is installed
 
-- **GTK 3 and GTK 4:** matching dark or light stylesheets.
+- **GTK 3 and GTK 4:** matching dark or light application stylesheets.
+- **GNOME Shell:** a dedicated dark/light Shell stylesheet for the top panel, overview, dash, menus, quick settings, notifications and dialogs. The installer installs and enables the User Themes extension when GNOME is detected.
 - **IRIQODE icon theme:** original IRIQODE app icon, purpose-colored folder artwork and open states, the full folder-name mapping, and MIME aliases generated from the full file-extension map sourced from the IRIQODE VS Code repository.
 - **Distro dependencies:** Git, Node.js, Python 3, GTK runtimes, GLib/GSettings schemas, SVG support, and the hicolor/Adwaita base icon themes.
 - **Desktop activation:** GNOME, Cinnamon, MATE, XFCE, KDE Plasma, or GTK settings files when no desktop-specific backend is available.
@@ -59,7 +60,7 @@ The installer clones the IRIQODE VS Code repository with its pinned Nacre submod
 
 ## Compatibility limits
 
-GTK app theming does not automatically theme GNOME Shell, XFWM4, Marco, Cinnamon Shell, or KDE Plasma's Qt applications. libadwaita applications use their own styling model and are not force-patched. See [compatibility notes](docs/COMPATIBILITY.md).
+GNOME Shell has its own stylesheet and requires the User Themes extension; the installer now installs/enables it when GNOME is detected. GTK styling does not automatically theme XFWM4, Marco, Cinnamon Shell, or KDE Plasma's Qt applications. libadwaita applications use their own styling model and are not force-patched. On GNOME Wayland, log out and back in after installation to reload the Shell theme. See [compatibility notes](docs/COMPATIBILITY.md).
 
 ## License
 
