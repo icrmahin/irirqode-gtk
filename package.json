@@ -1,1 +1,1 @@
-{"name":"iriqode-gtk","version":"0.1.0","private":true,"description":"Cross-desktop GTK theme based on IRIQODE.","type":"module","scripts":{"build":"node scripts/build.mjs","validate":"node scripts/validate.mjs","check":"npm run build && npm run validate"},"engines":{"node":">=20"}}
+{"name":"iriqode-gtk","version":"0.1.0","private":true,"description":"Cross-desktop GTK theme based on IRIQODE.","type":"module","scripts":{"build":"node scripts/build.mjs","validate":"node scripts/validate.mjs","check":"npm run build && npm run validate"},"engines":{"node":">=16"}}
