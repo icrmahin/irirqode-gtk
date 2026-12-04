@@ -43,8 +43,8 @@ for (const variant of ["dark","light"]) {
   const adwPath=resolve(root,"gtk-4.0","iriqode-compat.css");
   await access(adwPath);
   const adw=await readFile(adwPath,"utf8");
-  for (const colorName of ["accent_bg_color","window_bg_color","window_fg_color","view_bg_color","headerbar_bg_color","sidebar_bg_color","card_bg_color","popover_bg_color","dialog_bg_color"]) {
-    assert.ok(adw.includes("@define-color "+colorName+" "), "libadwaita override missing "+colorName);
+  for (const colorName of ["--accent-bg-color","--accent-fg-color","--window-bg-color","--window-fg-color","--view-bg-color","--view-fg-color","--headerbar-bg-color","--sidebar-bg-color","--card-bg-color","--popover-bg-color","--dialog-bg-color"]) {
+    assert.ok(adw.includes(colorName+":"), "libadwaita override missing "+colorName);
   }
   assert.ok(!adw.includes("@@"), "libadwaita output contains unresolved tokens");
 
