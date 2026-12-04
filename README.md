@@ -19,19 +19,24 @@ The installer detects Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE and Alpine. It 
 - GTK 3 and GTK 4 application themes.
 - GTK 4 user CSS overrides for common libadwaita colors and controls.
 - GNOME Shell theme and User Themes extension activation, with compact Quick Settings and compatible split-toggle states.
-- IRIQODE application, folder, file-type and MIME icons sourced from the IRIQODE VS Code mappings, with Adwaita fallback for standard system icons.
+- A complete desktop icon theme: WhiteSur's application, action, device, category and status catalogue, overlaid with IRIQODE's folder and file/MIME artwork.
 - KDE Plasma color schemes and Plasma Styles for Plasma 5/6, plus a Plasma 6 Global Theme package.
+- WhiteSur-style Xcursor theme, installed and activated for GNOME, KDE Plasma, XFCE, Cinnamon and MATE where their settings are available.
 - Flatpak access to user GTK 4 config, theme and icon directories when Flatpak is installed.
 
 ## Compact layout
 
 IRIQODE uses compact 10pt GTK/Shell typography, tighter control padding, a 6px Quick Settings grid, and 38px minimum quick-toggle height. It leaves GNOME's native grid and control layout intact.
 
-The GNOME Shell split-toggle styling covers both the GNOME 44 arrow class and the newer GNOME 48+ menu-button class. The installer does not force a separate GNOME accent color.
+The GNOME Shell split-toggle styling covers both the GNOME 44 arrow class and the newer GNOME 48+ menu-button class. Shell active states use a monochrome gray/white accent; IRIQODE's coral accent remains in GTK applications.
 
-## Icon coverage
+## Full icon and cursor coverage
 
-IRIQODE supplies its own application mark, folders, and file/MIME icons. The icon theme inherits `Adwaita,hicolor` for everything it does not replace. This is intentional: the project does not attempt to recreate the complete GNOME system icon catalogue. The installer ensures the Adwaita icon theme is available.
+The `IRIQODE` icon theme includes the complete default WhiteSur desktop catalogue for applications, actions, devices, categories, emblems, status and MIME icons. IRIQODE's own folder and file/MIME artwork overlays the corresponding WhiteSur assets. Adwaita and hicolor remain final fallbacks.
+
+The installer also packages the prebuilt WhiteSur Xcursor and scalable cursor assets as `IRIQODE-Cursors`. It selects the cursor theme in GTK settings and supported desktop settings.
+
+WhiteSur icon artwork and cursors retain their upstream GPL-3.0 license files in the installed themes. The original IRIQODE icon source license is retained separately. Source revisions are pinned in `.install.sh`.
 
 ## Color system
 
@@ -54,7 +59,7 @@ From a local checkout:
 
 Use --no-activate to install without changing desktop settings, or --no-libadwaita-overrides to skip the GTK 4 user CSS integration.
 
-Existing theme directories and modified GTK CSS files are backed up before replacement.
+Existing theme directories, icon themes, cursor themes and modified GTK CSS files are backed up before replacement.
 
 ## Compatibility
 
@@ -76,4 +81,4 @@ Requires Node.js 18+ and Python 3.9+.
 
 Generated output is written to dist/. Edit tokens/ and templates/, not dist/.
 
-The icon builder copies approved source artwork into IRIQODE-owned file/folder mappings and preserves the original MIT notice. It does not modify the pinned source.
+The icon builder assembles the full WhiteSur desktop icon catalogue and overlays IRIQODE folder/file artwork. The cursor builder packages the prebuilt WhiteSur cursors. Both preserve upstream license notices and do not modify the pinned sources.
