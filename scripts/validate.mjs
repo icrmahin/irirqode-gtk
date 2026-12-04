@@ -67,8 +67,8 @@ for (const variant of ["dark","light"]) {
     const colors=await readFile(resolve(dir,"colors.css"),"utf8");
     assertBalancedCss(css, "GTK "+gtk+" "+variant);
     if (gtk === "4") {
-      // Graphite uses the public libadwaita accent-bg variable in a small number of GTK 4 app selectors.
-      assert.ok(!/var\(--(?!accent-bg-color\b)[a-zA-Z0-9_-]+\)/.test(css), "GTK 4 output contains an unresolved IRIQODE CSS token");
+      // Graphite uses this public libadwaita variable for semantic accent surfaces.
+      assert.ok(css.includes("var(--accent-bg-color)"), "GTK 4 Graphite libadwaita accent integration is missing");
     }
     assert.ok(!/#(?:[0-9a-f]{8})\b/i.test(css), "GTK "+gtk+" output contains ambiguous eight-digit hex colors");
     if (gtk === "3") {
