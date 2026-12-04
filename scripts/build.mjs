@@ -255,4 +255,4 @@ ShellTheme=IRIQODE-${variant}
 `);
 }
 
-console.log("Built IRIQODE GTK 3/4, GNOME Shell, and KDE Plasma 6 themes (dark/light).");
+console.log("Built IRIQODE GTK 3/4, GNOME Shell, and KDE Plasma 5/6 themes (dark/light).");
