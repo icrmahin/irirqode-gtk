@@ -68,7 +68,7 @@ install_dependencies(){
         curl -fsSL https://deb.nodesource.com/setup_22.x -o "$TMP_ROOT/node-setup.sh"
         run_root bash "$TMP_ROOT/node-setup.sh"
       fi
-      packages=(git curl ca-certificates python3 nodejs libgtk-3-0 libgtk-4-1 libglib2.0-bin gsettings-desktop-schemas hicolor-icon-theme shared-mime-info librsvg2-common)
+      packages=(git curl ca-certificates python3 nodejs libgtk-3-0 libgtk-4-1 libglib2.0-bin gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2-common)
       [[ "$IS_GNOME" -eq 0 ]] || packages+=(gnome-shell-extension-user-theme)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
       run_root apt-get install -y --no-install-recommends "${packages[@]}"
@@ -77,26 +77,26 @@ install_dependencies(){
       run_root dnf install -y curl ca-certificates
       curl -fsSL https://rpm.nodesource.com/setup_22.x -o "$TMP_ROOT/node-setup.sh"
       run_root bash "$TMP_ROOT/node-setup.sh"
-      packages=(git curl ca-certificates python3 nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme shared-mime-info librsvg2)
+      packages=(git curl ca-certificates python3 nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg2)
       [[ "$IS_GNOME" -eq 0 ]] || packages+=(gnome-shell-extension-user-theme)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
       run_root dnf install -y "${packages[@]}"
       ;;
     *arch*|*manjaro*|*endeavouros*)
-      packages=(git curl ca-certificates python nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme shared-mime-info librsvg)
+      packages=(git curl ca-certificates python nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg)
       [[ "$IS_GNOME" -eq 0 ]] || packages+=(gnome-shell-extensions)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
       run_root pacman -S --needed --noconfirm "${packages[@]}"
       ;;
     *opensuse*|*suse*)
       run_root zypper --non-interactive refresh
-      packages=(git curl ca-certificates python3 nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme shared-mime-info librsvg-2-2)
+      packages=(git curl ca-certificates python3 nodejs gtk3 gtk4 glib2 gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg-2-2)
       [[ "$IS_GNOME" -eq 0 ]] || packages+=(gnome-shell-extension-user-theme)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
       run_root zypper --non-interactive install --no-recommends "${packages[@]}"
       ;;
     *alpine*)
-      packages=(git curl ca-certificates python3 nodejs gtk+3.0 gtk4.0 glib gsettings-desktop-schemas hicolor-icon-theme shared-mime-info librsvg)
+      packages=(git curl ca-certificates python3 nodejs gtk+3.0 gtk4.0 glib gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme shared-mime-info librsvg)
       [[ "$DESKTOP_LOWER" != *xfce* ]] || packages+=(xfconf)
       run_root apk add --no-cache "${packages[@]}"
       ;;
@@ -252,7 +252,6 @@ PY
     set_gsetting org.gnome.desktop.interface icon-theme "$ICON_THEME_NAME"
     if [[ "$VARIANT" == dark ]]; then set_gsetting org.gnome.desktop.interface color-scheme "'prefer-dark'"
     else set_gsetting org.gnome.desktop.interface color-scheme "'prefer-light'"; fi
-    set_gsetting org.gnome.desktop.interface accent-color orange
 
     if command -v gnome-extensions >/dev/null 2>&1 &&
        { [[ -d "/usr/share/gnome-shell/extensions/$USER_THEME_EXTENSION" ]] ||
