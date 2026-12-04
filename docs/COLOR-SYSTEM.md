@@ -16,3 +16,8 @@ The GTK-specific canonical tokens are in `tokens/dark.json` and `tokens/light.js
 | Selection | `#302F2C` | `#D2D7DD` |
 
 Light mode uses a darker coral UI accent for legibility. This does not change the editor's spectral syntax colors.
+
+
+## GNOME Shell accent
+
+GNOME Shell uses a separate monochrome active-state palette. Dark mode uses a light gray active surface with a near-black foreground; light mode uses a charcoal active surface with a white foreground. GTK application controls retain the IRIQODE coral accent. The Shell tokens do not mutate the protected VS Code spectral syntax palette.
