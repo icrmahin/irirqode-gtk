@@ -244,8 +244,6 @@ stage {
   border: 1px solid var(--shell_border);
   border-radius: 13px;
   caret-color: var(--accent);
-  selected-color: var(--accent_text);
-  selection-background-color: var(--accent);
   padding: 9px 14px;
   box-shadow: none;
 }
@@ -367,13 +365,13 @@ stage {
   background-color: var(--surface_hover);
 }
 
-.modal-dialog .modal-dialog-button:default {
+.modal-dialog .modal-dialog-button.default {
   color: var(--accent_text);
   background-color: var(--accent);
   border-color: var(--accent);
 }
 
-.modal-dialog .modal-dialog-button:destructive {
+.modal-dialog .modal-dialog-button.destructive-action {
   color: #FFFFFF;
   background-color: var(--danger);
   border-color: var(--danger);
@@ -410,9 +408,6 @@ StEntry {
   background-color: var(--surface_alt);
   border: 1px solid var(--shell_border);
   border-radius: 8px;
-  caret-color: var(--accent);
-  selected-color: var(--accent_text);
-  selection-background-color: var(--accent);
 }
 
 StEntry:focus {
