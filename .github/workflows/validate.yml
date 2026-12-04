@@ -40,34 +40,25 @@ jobs:
             exit 1
           fi
 
-      - name: Fetch pinned full icon and cursor sources
+      - name: Fetch pinned cursor source
         run: |
-          git init "$RUNNER_TEMP/whitesur-icons"
-          git -C "$RUNNER_TEMP/whitesur-icons" remote add origin https://github.com/vinceliuice/WhiteSur-icon-theme.git
-          git -C "$RUNNER_TEMP/whitesur-icons" fetch --quiet --depth 1 origin 73d8040da51a9ed74e47c7366e7e9ff437601a5c
-          git -C "$RUNNER_TEMP/whitesur-icons" checkout --quiet --detach FETCH_HEAD
-
           git init "$RUNNER_TEMP/whitesur-cursors"
           git -C "$RUNNER_TEMP/whitesur-cursors" remote add origin https://github.com/vinceliuice/WhiteSur-cursors.git
           git -C "$RUNNER_TEMP/whitesur-cursors" fetch --quiet --depth 1 origin e190baf618ed95ee217d2fd45589bd309b37672b
           git -C "$RUNNER_TEMP/whitesur-cursors" checkout --quiet --detach FETCH_HEAD
 
-      - name: Build the full IRIQODE icon theme
+      - name: Build original IRIQODE application icons
         run: |
-          python3 scripts/build-icon-theme.py "$RUNNER_TEMP/iriqode" "$RUNNER_TEMP/IRIQODE-icons" "$RUNNER_TEMP/whitesur-icons"
+          python3 scripts/build-icon-theme.py "$RUNNER_TEMP/iriqode" "$RUNNER_TEMP/IRIQODE-icons"
           test -s "$RUNNER_TEMP/IRIQODE-icons/index.theme"
           grep -Fq "Name=IRIQODE" "$RUNNER_TEMP/IRIQODE-icons/index.theme"
           grep -Fq "Inherits=Adwaita,hicolor" "$RUNNER_TEMP/IRIQODE-icons/index.theme"
           test -s "$RUNNER_TEMP/IRIQODE-icons/apps/scalable/firefox.svg"
-          test -s "$RUNNER_TEMP/IRIQODE-icons/apps/scalable/iriqode.png"
+          test -s "$RUNNER_TEMP/IRIQODE-icons/apps/scalable/org.gnome.Settings.svg"
           test -s "$RUNNER_TEMP/IRIQODE-icons/places/scalable/folder.svg"
           test -s "$RUNNER_TEMP/IRIQODE-icons/places/scalable/folder-documents.svg"
           test -s "$RUNNER_TEMP/IRIQODE-icons/mimes/scalable/text-javascript.svg"
-          test -s "$RUNNER_TEMP/IRIQODE-icons/COPYING-WhiteSur-icon-theme"
-          test -s "$RUNNER_TEMP/IRIQODE-icons/THIRD-PARTY-LICENSE-IRIQODE-ICONS.txt"
-          app_icon_count="$(find "$RUNNER_TEMP/IRIQODE-icons/apps" -type f | wc -l)"
-          test "$app_icon_count" -gt 500
-          echo "Application icon assets: $app_icon_count"
+          ! grep -R -i -n "whitesur\|macos" "$RUNNER_TEMP/IRIQODE-icons/apps"
 
       - name: Build the IRIQODE cursor theme
         run: |
