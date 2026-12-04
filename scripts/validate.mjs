@@ -16,7 +16,7 @@ for (const variant of ["dark","light"]) {
       for (const key of required) assert.ok(colors.includes("@define-color "+key+" "), "GTK 3 missing "+key);
       assert.ok(css.includes('@import url("colors.css")'), "GTK 3 missing color import");
     } else {
-      assert.ok(!/var\(--/.test(css), "GTK 4 output contains unresolved CSS variables");
+      assert.ok(!css.includes("var(--"), "GTK 4 output contains unresolved CSS variables");
     }
   }
   const shellPath=resolve(root,"gnome-shell","gnome-shell.css");
@@ -25,7 +25,7 @@ for (const variant of ["dark","light"]) {
   for (const selector of ["#panel", "#overview", ".popup-menu-content", ".quick-settings", ".notification-banner", ".modal-dialog", ".osd-window", "#dash"]) {
     assert.ok(shell.includes(selector), "GNOME Shell theme missing selector "+selector);
   }
-  assert.ok(!/var\(--/.test(shell), "GNOME Shell output contains unresolved CSS variables");
+  assert.ok(!shell.includes("var(--"), "GNOME Shell output contains unresolved CSS variables");
   let braceDepth = 0;
   for (const char of shell) {
     if (char === "{") braceDepth++;
@@ -33,7 +33,7 @@ for (const variant of ["dark","light"]) {
     assert.ok(braceDepth >= 0, "GNOME Shell CSS has an unmatched closing brace");
   }
   assert.equal(braceDepth, 0, "GNOME Shell CSS has unclosed rules");
-  assert.ok(!/#[0-9a-f]{8}\\b/i.test(shell), "GNOME Shell CSS should use rgba() for alpha colors");
+  assert.equal((shell.match(/#[0-9a-f]{8}/gi) ?? []).length, 0, "GNOME Shell CSS should use rgba() for alpha colors");
   const metadata=await readFile(resolve(root,"index.theme"),"utf8");
   assert.ok(metadata.includes("GtkTheme=IRIQODE-"+variant), "GTK theme metadata missing");
   assert.ok(metadata.includes("ShellTheme=IRIQODE-"+variant), "Shell theme metadata missing");
