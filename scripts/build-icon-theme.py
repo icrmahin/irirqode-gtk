@@ -148,7 +148,7 @@ def main() -> None:
     app_icon = source_root / "assets" / "iriqode-icon.png"
     if not app_icon.is_file():
         fail("the IRIQODE application PNG was not generated")
-    shutil.copyfile(app_icon, output_root / "256x256" / "apps" / "irirqode.png")
+    shutil.copyfile(app_icon, output_root / "256x256" / "apps" / "iriqode.png")
 
     nacre_license = source_root / "vendor" / "nacre-icons" / "LICENSE.txt"
     if nacre_license.is_file():
