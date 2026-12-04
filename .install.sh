@@ -57,7 +57,7 @@ elif command -v sudo >/dev/null 2>&1; then
 elif command -v doas >/dev/null 2>&1; then
   SUDO=(doas)
 else
-  die "Package installation needs root privileges. Install sudo/doas or use an administrator account; do not run the entire installer as root."
+  SUDO=()
 fi
 
 run_root() {
@@ -71,7 +71,7 @@ install_dependencies() {
   case "$DISTRO_ID $DISTRO_LIKE" in
     *debian*|*ubuntu*)
       run_root apt-get update
-      local packages=(git curl ca-certificates tar python3 nodejs libgtk-3-0 libgtk-4-1 libglib2.0-bin gsettings-desktop-schemas hicolor-icon-theme adwaita-icon-theme librsvg2-common)
+      local packages=(git curl ca-certificates tar python3 nodejs libgtk-3-0 libgtk-4-1 libglib2.0-bin gsettings-desktop-schemas hicolor-icon-theme librsvg2-common)
       if [[ "$DESKTOP_LOWER" == *xfce* ]]; then packages+=(xfconf); fi
       run_root apt-get install -y --no-install-recommends "${packages[@]}"
       ;;
@@ -117,7 +117,16 @@ install_dependencies() {
   (( node_major >= 16 )) || die "Node.js 16 or newer is required; detected $(node --version)."
 }
 
-install_dependencies
+if [[ "$EUID" -eq 0 ]] || command -v sudo >/dev/null 2>&1 || command -v doas >/dev/null 2>&1; then
+  install_dependencies
+else
+  command -v git >/dev/null 2>&1 || die "Git is missing and this account cannot install packages without sudo/doas."
+  command -v node >/dev/null 2>&1 || die "Node.js is missing and this account cannot install packages without sudo/doas."
+  command -v python3 >/dev/null 2>&1 || die "Python 3 is missing and this account cannot install packages without sudo/doas."
+  log "No sudo/doas detected; using the existing Git, Node.js and Python installation."
+  node_major="$(node -p 'Number(process.versions.node.split(".")[0])')"
+  (( node_major >= 16 )) || die "Node.js 16 or newer is required; detected $(node --version)."
+fi
 
 # Locate the GTK repository when run from a checkout. When piped from curl,
 # clone it into a temporary directory so this same script remains standalone.
@@ -202,6 +211,9 @@ PLACE_DIR="$ICON_STAGE/scalable/places"
 cp -a "$SOURCE_ROOT/icons/build/main/folders/." "$ICON_STAGE/scalable/places/source/"
 cp "$FOLDER_SOURCE/folder_dark.variant.carbon.svg" "$PLACE_DIR/folder.svg"
 cp "$FOLDER_SOURCE/folder_open.accent.white.svg" "$PLACE_DIR/folder-open.svg"
+cp "$PLACE_DIR/folder.svg" "$PLACE_DIR/inode-directory.svg"
+cp "$PLACE_DIR/folder-open.svg" "$PLACE_DIR/inode-directory-open.svg"
+cp "$PLACE_DIR/folder.svg" "$PLACE_DIR/user-home.svg"
 
 copy_folder_pair() {
   local icon_name="$1" source_name="$2"
@@ -217,6 +229,10 @@ copy_folder_pair() {
 }
 
 copy_folder_pair folder-applications app
+copy_folder_pair folder-download assets
+copy_folder_pair folder-music assets
+copy_folder_pair folder-videos images
+copy_folder_pair folder-remote server
 copy_folder_pair folder-assets assets
 copy_folder_pair folder-components components
 copy_folder_pair folder-config config
@@ -239,6 +255,7 @@ copy_mime_icon() {
   cp "$FILE_SOURCE/$source_name.svg" "$ICON_STAGE/scalable/mimetypes/$mime_name.svg"
 }
 copy_mime_icon js application-javascript
+copy_mime_icon js text-x-javascript
 copy_mime_icon typescript application-x-typescript
 copy_mime_icon python text-x-python
 copy_mime_icon json application-json
