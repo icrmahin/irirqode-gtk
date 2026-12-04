@@ -20,4 +20,4 @@ for (const variant of ["dark","light"]) {
 }
 const spectral=JSON.parse(await readFile(resolve("tokens","spectral.json"),"utf8")).colors;
 for (const [key,value] of Object.entries({keyword:"#A58BFF",function:"#72C9FF",string:"#E6A5C7",number:"#F2B879",type:"#64D9DC",coral:"#FF806B",comment:"#737C8D"})) assert.equal(spectral[key],value);
-console.log("Validation passed: tokens, GTK 3/4 outputs, and protected IRIQODE syntax colors.");
+console.log("Validation passed: tokens, GTK 3/4 outputs, theme metadata, and protected syntax colors.");
