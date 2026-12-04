@@ -8,7 +8,7 @@ The installer puts the IRIQODE theme in both ~/.local/share/themes and ~/.themes
 
 ## libadwaita
 
-libadwaita applications do not reliably follow the selected system GTK theme. The installer therefore provides a separate stylesheet in ~/.config/gtk-4.0/gtk.css that imports the generated IRIQODE compatibility file. It overrides libadwaita's standard color names and common widget states with IRIQODE colors.
+libadwaita applications do not reliably follow the selected system GTK theme. The installer therefore provides a separate stylesheet in ~/.config/gtk-4.0/gtk.css that imports the generated IRIQODE compatibility file. It overrides libadwaita's documented CSS custom properties (accent, window, view, headerbar, sidebar, card, dialog and popover roles) and common widget states with IRIQODE colors.
 
 This is a GTK user-CSS override, not an official libadwaita theme API. Applications with custom CSS or hard-coded styles can still differ. Use --no-libadwaita-overrides to skip it. Flatpak apps receive user-level access to GTK 4 config, user themes and icons.
 
