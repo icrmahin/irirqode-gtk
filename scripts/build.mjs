@@ -171,6 +171,7 @@ for (const variant of ["dark", "light"]) {
     ? "com.icrmahin.iriqode.dark"
     : "com.icrmahin.iriqode.light";
   const colorScheme = kdeScheme(variant, tokens.colors);
+  const plasmaColors = colorScheme.slice(colorScheme.indexOf("[Colors:Button]"));
 
   const colorSchemeDir = resolve(kdeRoot, "color-schemes");
   await mkdir(colorSchemeDir, { recursive: true });
@@ -193,8 +194,18 @@ for (const variant of ["dark", "light"]) {
     "X-Plasma-API": "6.0"
   }, null, 2) + "\n");
   await writeFile(resolve(plasmaStyleDir, "plasmarc"),
-    "[Settings]\nFallbackTheme=default\n");
-  await writeFile(resolve(plasmaStyleDir, "colors"), colorScheme);
+    "[Settings]\nFallbackTheme=breeze\n");
+  await writeFile(resolve(plasmaStyleDir, "colors"), plasmaColors);
+
+  await writeFile(resolve(plasmaStyleDir, "metadata.desktop"), `[Desktop Entry]
+Name=IRIQODE ${variant === "dark" ? "Dark" : "Light"}
+Comment=IRIQODE Plasma widget colors with Breeze fallback geometry
+X-KDE-PluginInfo-Name=${plasmaStyleId}
+X-KDE-PluginInfo-Version=0.3.0
+X-KDE-PluginInfo-License=All rights reserved
+X-Plasma-API=5.0
+`);
+
 
   const globalThemeDir = resolve(kdeRoot, "plasma", "look-and-feel", lookAndFeelId);
   const contentsDir = resolve(globalThemeDir, "contents");
@@ -229,7 +240,7 @@ for (const variant of ["dark", "light"]) {
     ""
   ].join("\n");
   await writeFile(resolve(contentsDir, "defaults"), defaults);
-  await writeFile(resolve(contentsDir, "colors"), colorScheme);
+  await writeFile(resolve(contentsDir, "colors"), plasmaColors);
 
   await writeFile(resolve(dirRoot, "index.theme"), `[Desktop Entry]
 Type=X-GNOME-Metatheme
