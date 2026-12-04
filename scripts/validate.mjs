@@ -11,9 +11,11 @@ for (const variant of ["dark","light"]) {
     await access(resolve(dir,"gtk.css"));
     const css=await readFile(resolve(dir,"gtk.css"),"utf8");
     const colors=await readFile(resolve(dir,"colors.css"),"utf8");
-    for (const key of required) {
-      if (gtk === "3") assert.ok(colors.includes("@define-color "+key+" "), "GTK 3 missing "+key);
-      else assert.ok(colors.includes("--"+key+":") && css.includes("var(--"+key+")"), "GTK 4 missing custom property "+key);
+    if (gtk === "3") {
+      for (const key of required) assert.ok(colors.includes("@define-color "+key+" "), "GTK 3 missing "+key);
+      assert.ok(css.includes('@import url("colors.css")'), "GTK 3 missing color import");
+    } else {
+      assert.ok(!/var\(--/.test(css), "GTK 4 output contains unresolved CSS variables");
     }
   }
   await access(resolve("dist","IRIQODE-"+variant,"index.theme"));
