@@ -10,7 +10,7 @@ Run from a terminal:
 curl -fsSL https://raw.githubusercontent.com/icrmahin/irirqode-gtk/main/.install.sh | bash
 ```
 
-The installer detects Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE, and Alpine families; installs required system packages; clones the IRIQODE VS Code source and its pinned Nacre icon submodule; generates the GTK stylesheets and icon theme; then configures the current user's desktop settings.
+The installer detects Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE, and Alpine families; installs required system packages; installs Node.js 26 LTS from NodeSource on Debian/Ubuntu and RPM-based systems where supported; clones the IRIQODE VS Code source and its pinned Nacre icon submodule; generates the GTK stylesheets and icon theme; then configures the current user's desktop settings.
 
 Choose the light theme:
 
@@ -30,7 +30,7 @@ The script uses administrator privileges only for package installation. Theme fi
 ## What is installed
 
 - **GTK 3 and GTK 4:** matching dark or light stylesheets.
-- **IRIQODE icon theme:** original IRIQODE app icon, purpose-colored folders, open-folder artwork, and selected MIME icons sourced from the IRIQODE VS Code repository.
+- **IRIQODE icon theme:** original IRIQODE app icon, purpose-colored folder artwork and open states, the full folder-name mapping, and MIME aliases generated from the full file-extension map sourced from the IRIQODE VS Code repository.
 - **Distro dependencies:** Git, Node.js, Python 3, GTK runtimes, GLib/GSettings schemas, SVG support, and the hicolor/Adwaita base icon themes.
 - **Desktop activation:** GNOME, Cinnamon, MATE, XFCE, KDE Plasma, or GTK settings files when no desktop-specific backend is available.
 
@@ -44,7 +44,7 @@ The script uses administrator privileges only for package installation. Theme fi
 
 ## Development
 
-Requires Node.js 16 or newer:
+Requires Node.js 16.7 or newer:
 
 ```sh
 node scripts/build.mjs
