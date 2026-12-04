@@ -29,6 +29,14 @@ jobs:
           git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/icrmahin/IRIQODE.git "$RUNNER_TEMP/iriqode"
           cd "$RUNNER_TEMP/iriqode"
           node scripts/prepare-icons.js
+          if grep -R -i -n "nacre" themes icons assets/fonts; then
+            echo "Legacy product names found in generated IRIQODE assets."
+            exit 1
+          fi
+          if find themes icons assets/fonts -iname '*nacre*' -print -quit | grep -q .; then
+            echo "Legacy product filenames found in generated IRIQODE assets."
+            exit 1
+          fi
           cd "$GITHUB_WORKSPACE"
           python3 scripts/build-icon-theme.py "$RUNNER_TEMP/iriqode" "$RUNNER_TEMP/IRIQODE-icons"
           test -s "$RUNNER_TEMP/IRIQODE-icons/index.theme"
