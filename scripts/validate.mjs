@@ -16,6 +16,7 @@ for (const variant of ["dark","light"]) {
       else assert.ok(colors.includes("--"+key+":") && css.includes("var(--"+key+")"), "GTK 4 missing custom property "+key);
     }
   }
+  await access(resolve("dist","IRIQODE-"+variant,"index.theme"));
 }
 const spectral=JSON.parse(await readFile(resolve("tokens","spectral.json"),"utf8")).colors;
 for (const [key,value] of Object.entries({keyword:"#A58BFF",function:"#72C9FF",string:"#E6A5C7",number:"#F2B879",type:"#64D9DC",coral:"#FF806B",comment:"#737C8D"})) assert.equal(spectral[key],value);
