@@ -40,6 +40,8 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           python3 scripts/build-icon-theme.py "$RUNNER_TEMP/iriqode" "$RUNNER_TEMP/IRIQODE-icons"
           test -s "$RUNNER_TEMP/IRIQODE-icons/index.theme"
+          grep -Fq "Inherits=Adwaita,hicolor" "$RUNNER_TEMP/IRIQODE-icons/index.theme"
+          test ! -d "$RUNNER_TEMP/IRIQODE-icons/source"
           test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/places/folder.svg"
           test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/places/folder-documents.svg"
           test -s "$RUNNER_TEMP/IRIQODE-icons/scalable/mimetypes/text-javascript.svg"
