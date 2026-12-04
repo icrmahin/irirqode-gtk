@@ -40,6 +40,14 @@ for (const variant of ["dark","light"]) {
   assert.ok(contrast(tokens.colors.accent_text,tokens.colors.accent_hover) >= 4.5, variant+": accent hover foreground is not readable");
 
   const root = resolve("dist","IRIQODE-"+variant);
+  const adwPath=resolve(root,"gtk-4.0","iriqode-compat.css");
+  await access(adwPath);
+  const adw=await readFile(adwPath,"utf8");
+  for (const colorName of ["accent_bg_color","window_bg_color","window_fg_color","view_bg_color","headerbar_bg_color","sidebar_bg_color","card_bg_color","popover_bg_color","dialog_bg_color"]) {
+    assert.ok(adw.includes("@define-color "+colorName+" "), "libadwaita override missing "+colorName);
+  }
+  assert.ok(!adw.includes("@@"), "libadwaita output contains unresolved tokens");
+
   for (const gtk of ["3","4"]) {
     const dir=resolve(root,"gtk-"+gtk+".0");
     await access(resolve(dir,"gtk.css"));
@@ -82,8 +90,13 @@ for (const variant of ["dark","light"]) {
   const styleMeta=JSON.parse(await readFile(resolve(styleRoot,"metadata.json"),"utf8"));
   assert.equal(styleMeta["KPlugin"]?.Id,styleId,"KDE Plasma Style ID must match its directory");
   assert.equal(styleMeta["X-Plasma-API"],"6.0","KDE Plasma Style must target Plasma 6");
-  assert.ok((await readFile(resolve(styleRoot,"plasmarc"),"utf8")).includes("FallbackTheme=default"),"KDE Plasma Style must use Breeze fallback geometry");
+  assert.ok((await readFile(resolve(styleRoot,"plasmarc"),"utf8")).includes("FallbackTheme=breeze"),"KDE Plasma Style must use Breeze fallback geometry");
   assert.ok((await readFile(resolve(styleRoot,"colors"),"utf8")).includes("[Colors:Window]"),"KDE Plasma Style colors file missing");
+  const plasmaColors=await readFile(resolve(styleRoot,"colors"),"utf8");
+  assert.ok(!plasmaColors.includes("[ColorEffects:Disabled]"),"Plasma Style colors must not embed global ColorEffects sections");
+  const plasma5Meta=await readFile(resolve(styleRoot,"metadata.desktop"),"utf8");
+  assert.ok(plasma5Meta.includes("X-KDE-PluginInfo-Name="+styleId),"KDE Plasma 5 style metadata missing");
+  assert.ok(plasma5Meta.includes("X-Plasma-API=5.0"),"KDE Plasma 5 API metadata missing");
 
   const globalId=variant==="dark"?"com.icrmahin.iriqode.dark":"com.icrmahin.iriqode.light";
   const globalRoot=resolve(kdeRoot,"plasma","look-and-feel",globalId);
